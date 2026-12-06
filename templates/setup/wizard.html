@@ -64,5 +64,20 @@
 
     <button type="submit">Lancer Zenode Compta</button>
   </form>
+
+  <div class="setup-or" aria-hidden="true"><span>ou</span></div>
+
+  <form method="post" enctype="multipart/form-data" class="setup-form setup-import-form" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="action" value="import">
+    <section class="setup-section">
+      <h2>Restaurer une sauvegarde</h2>
+      <p class="setup-hint">Vous avez déjà une archive Zenode Compta ? Importez-la pour reprendre association, comptes, écritures et intégrations.</p>
+      {{ import_form.non_field_errors }}
+      {{ import_form.archive.as_field_group }}
+      {{ import_form.confirm.as_field_group }}
+    </section>
+    <button type="submit" class="secondary">Importer la sauvegarde</button>
+  </form>
 </article>
 {% endblock %}

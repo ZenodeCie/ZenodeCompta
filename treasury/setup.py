@@ -2,6 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from django import forms
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.models import Group, User
 from django.db import transaction
@@ -10,6 +11,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 
+from .backup import BackupError, import_zip_bytes
+from .backup_views import BackupImportForm, _read_upload, pick_login_user
 from .forms import DateInput
 from .models import Account, Category, FiscalYear, Kind, Organization
 from .roles import TREASURER
@@ -163,20 +166,64 @@ class SetupView(View):
             return redirect("dashboard")
         return super().dispatch(request, *args, **kwargs)
 
+    def _context(self, form=None, import_form=None):
+        return {
+            "form": form or SetupForm(),
+            "import_form": import_form or BackupImportForm(),
+            "title": "Configuration initiale",
+        }
+
     def get(self, request):
-        return render(
-            request,
-            self.template_name,
-            {"form": SetupForm(), "title": "Configuration initiale"},
-        )
+        return render(request, self.template_name, self._context())
 
     def post(self, request):
+        if request.POST.get("action") == "import":
+            import_form = BackupImportForm(request.POST, request.FILES)
+            if not import_form.is_valid():
+                return render(
+                    request,
+                    self.template_name,
+                    self._context(import_form=import_form),
+                    status=400,
+                )
+            try:
+                import_zip_bytes(_read_upload(import_form.cleaned_data["archive"]))
+            except BackupError as error:
+                import_form.add_error("archive", str(error))
+                return render(
+                    request,
+                    self.template_name,
+                    self._context(import_form=import_form),
+                    status=400,
+                )
+            except Exception:
+                import_form.add_error(
+                    "archive",
+                    "Impossible d'importer cette sauvegarde. Vérifiez le fichier.",
+                )
+                return render(
+                    request,
+                    self.template_name,
+                    self._context(import_form=import_form),
+                    status=400,
+                )
+            user = pick_login_user()
+            if not user:
+                messages.error(
+                    request,
+                    "Sauvegarde importée, mais aucun utilisateur actif n'a été trouvé.",
+                )
+                return redirect("login")
+            login(request, user)
+            messages.success(request, "Configuration restaurée depuis la sauvegarde.")
+            return redirect("dashboard")
+
         form = SetupForm(request.POST)
         if not form.is_valid():
             return render(
                 request,
                 self.template_name,
-                {"form": form, "title": "Configuration initiale"},
+                self._context(form=form),
                 status=400,
             )
         user = apply_setup(form)

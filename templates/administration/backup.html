@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker"><a href="{% url 'admin_home' %}">Administration</a></p>
+    <h1>{{ title }}</h1>
+    <p class="muted">Exportez toute l’instance (association, utilisateurs, écritures, notes de frais, Stripe, justificatifs) ou restaurez une archive.</p>
+  </div>
+</div>
+
+<section class="backup-panel">
+  <h2>Exporter</h2>
+  <p>Télécharge une archive <code>.zip</code> complète, prête à être réimportée ici ou sur une autre instance Zenode Compta.</p>
+  <a role="button" href="{% url 'admin_backup_export' %}">Télécharger la sauvegarde</a>
+</section>
+
+<section class="backup-panel backup-panel-danger">
+  <h2>Importer / restaurer</h2>
+  <p>Remplace <strong>toutes</strong> les données actuelles par le contenu de l’archive. Cette action est irréversible.</p>
+  <form method="post" enctype="multipart/form-data" class="admin-form" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.archive.as_field_group }}
+    {{ form.confirm.as_field_group }}
+    <div class="actions">
+      <button type="submit" class="contrast">Restaurer la sauvegarde</button>
+      <a href="{% url 'admin_home' %}" role="button" class="secondary outline">Retour</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

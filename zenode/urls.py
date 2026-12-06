@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from treasury import administration as office
+from treasury import backup_views
 from treasury.setup import SetupView
 from zenode.admin_site import brand_admin
 
@@ -28,6 +29,13 @@ urlpatterns = [
         office.user_toggle_active,
         name="admin_user_toggle",
     ),
+    path("administration/sauvegarde/", backup_views.backup_page, name="admin_backup"),
+    path(
+        "administration/sauvegarde/exporter/",
+        backup_views.backup_export,
+        name="admin_backup_export",
+    ),
+
     # Django admin technique conservé hors menu (dépannage avancé).
     path("_django/", admin.site.urls),
     path(
