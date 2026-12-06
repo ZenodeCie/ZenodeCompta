@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Connexion{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<article class="login-card">
+  <div class="login-brand">
+    <div class="login-lockup" aria-label="Zenode Compta">
+      <img class="login-mark" src="{% static 'img/logo-mark.png' %}" alt="">
+      <div class="login-wordmark">
+        <span>Zenode</span>
+        <span>Compta</span>
+      </div>
+    </div>
+    <p>Votre outil de comptabilité associative open source</p>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {{ form }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">Se connecter</button>
+  </form>
+</article>
+{% endblock %}

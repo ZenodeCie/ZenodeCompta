@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Intégrations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker">Connexions</p>
+    <h1>Intégrations</h1>
+  </div>
+</div>
+<p class="muted">Importez automatiquement des écritures depuis des services externes.</p>
+
+<section class="cards">
+  {% for item in integrations %}
+  <article class="stat-card">
+    <span class="label">{% if item.ready %}Connectée{% else %}À configurer{% endif %}</span>
+    <div class="title">{{ item.provider }}</div>
+    <p class="muted" style="margin:0.4rem 0 1rem">
+      {% if item.provider.provider == "stripe" %}
+      Import personnalisable (payouts et/ou factures).
+      {% endif %}
+      {{ item.events }} événement{{ item.events|pluralize }} importé{{ item.events|pluralize }}.
+    </p>
+    <a href="{{ item.provider.get_absolute_url }}" role="button" class="secondary">Configurer</a>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

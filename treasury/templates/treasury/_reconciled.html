@@ -1,0 +1,10 @@
+<td>
+  {% if can_edit_books and not transaction.locked %}
+  <button type="button"
+          class="toggle{% if not transaction.reconciled %} outline secondary{% endif %}"
+          title="{% if transaction.reconciled %}Dépointer{% else %}Pointer{% endif %}"
+          hx-post="{% url 'transaction_toggle_reconciled' transaction.pk %}"
+          hx-target="closest td"
+          hx-swap="outerHTML">{% if transaction.reconciled %}✓{% else %}–{% endif %}</button>
+  {% elif transaction.reconciled %}✓{% endif %}
+</td>

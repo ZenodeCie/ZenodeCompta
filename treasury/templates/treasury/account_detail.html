@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}{{ account }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ account }}</h1>
+    <p class="muted">
+      {{ account.get_type_display }}{% if account.iban %} · {{ account.iban }}{% endif %}
+      · solde actuel <strong>{{ current_balance|money }}</strong>
+    </p>
+  </div>
+  <div class="actions">
+    {% include "treasury/_fiscal_year_select.html" with allow_all=True %}
+    {% if can_edit_books %}
+    <a href="{% url 'transaction_create' %}?compte={{ account.pk }}" role="button">Nouvelle opération</a>
+    <a href="{% url 'account_update' account.pk %}" role="button" class="secondary outline">Modifier</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="overflow-auto">
+<table class="striped">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Libellé</th>
+      <th>Catégorie</th>
+      <th class="amount">Débit</th>
+      <th class="amount">Crédit</th>
+      <th class="amount">Solde</th>
+      <th>Pointée</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>{% if fiscal_year %}{{ fiscal_year.start_date|date:"d/m/Y" }}{% else %}{{ account.opening_date|date:"d/m/Y" }}{% endif %}</td>
+      <td colspan="4"><em>Solde initial</em></td>
+      <td class="amount">{{ statement.opening|money }}</td>
+      <td></td>
+    </tr>
+    {% for line in statement.lines %}
+    <tr>
+      <td>{{ line.date|date:"d/m/Y" }}</td>
+      <td>{% if line.url %}<a href="{{ line.url }}">{{ line.label }}</a>{% else %}{{ line.label }}{% endif %}</td>
+      <td>{{ line.category }}</td>
+      <td class="amount expense">{% if line.debit %}{{ line.debit|money }}{% endif %}</td>
+      <td class="amount income">{% if line.credit %}{{ line.credit|money }}{% endif %}</td>
+      <td class="amount">{{ line.balance|money }}</td>
+      <td>{% if line.reconciled %}✓{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th colspan="3">Total de la période</th>
+      <th class="amount">{{ statement.total_debit|money }}</th>
+      <th class="amount">{{ statement.total_credit|money }}</th>
+      <th class="amount">{{ statement.closing|money }}</th>
+      <th></th>
+    </tr>
+  </tfoot>
+</table>
+</div>
+{% endblock %}

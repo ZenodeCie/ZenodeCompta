@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Exercices{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Exercices</h1>
+  <a href="{% url 'fiscalyear_create' %}" role="button">Nouvel exercice</a>
+</div>
+<p class="muted">Une fois un exercice clôturé, ses opérations et virements ne peuvent plus être modifiés.</p>
+
+<table class="striped">
+  <thead>
+    <tr>
+      <th>Exercice</th>
+      <th>Du</th>
+      <th>Au</th>
+      <th>État</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for year in object_list %}
+    <tr>
+      <td>
+        {% if year.is_closed %}{{ year }}{% else %}<a href="{% url 'fiscalyear_update' year.pk %}">{{ year }}</a>{% endif %}
+      </td>
+      <td>{{ year.start_date|date:"d/m/Y" }}</td>
+      <td>{{ year.end_date|date:"d/m/Y" }}</td>
+      <td>{% if year.is_closed %}Clôturé{% else %}Ouvert{% endif %}</td>
+      <td>
+        <form method="post" action="{% url 'fiscalyear_toggle_closed' year.pk %}"
+              onsubmit="return confirm('{% if year.is_closed %}Rouvrir{% else %}Clôturer{% endif %} l\'exercice {{ year|escapejs }} ?')">
+          {% csrf_token %}
+          <button type="submit" class="link">{% if year.is_closed %}rouvrir{% else %}clôturer{% endif %}</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="muted">Aucun exercice.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,290 @@
+@font-face {
+  font-family: "Outfit";
+  src: url("../fonts/Outfit.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+html[data-theme="dark"],
+html[data-theme="light"] {
+  --z-ink: #f3eaf5;
+  --z-muted: #a892b0;
+  --z-bg: #100e12;
+  --z-bg-2: #17131a;
+  --z-surface: #1c1721;
+  --z-surface-2: #261e2c;
+  --z-border: #3a2f42;
+  --z-mint: #d6b5da;
+  --z-sage: #c49bcb;
+  --z-forest: #7a4e88;
+  --z-forest-deep: #5c3968;
+
+  --primary: #7a4e88;
+  --secondary: #c49bcb;
+  --accent: #d6b5da;
+  --primary-fg: #f3eaf5;
+  --body-fg: #f3eaf5;
+  --body-bg: #100e12;
+  --body-quiet-color: #a892b0;
+  --body-medium-color: #c9b4ce;
+  --body-loud-color: #fff;
+  --header-color: #d6b5da;
+  --header-branding-color: #d6b5da;
+  --header-bg: #17131a;
+  --header-link-color: #d6b5da;
+  --breadcrumbs-fg: #a892b0;
+  --breadcrumbs-link-fg: #d6b5da;
+  --breadcrumbs-bg: #1c1721;
+  --link-fg: #d6b5da;
+  --link-hover-color: #e8d4eb;
+  --link-selected-fg: #fff;
+  --hairline-color: #3a2f42;
+  --border-color: #3a2f42;
+  --darkened-bg: #17131a;
+  --selected-bg: #2a2032;
+  --selected-row: #2f2438;
+  --button-bg: #7a4e88;
+  --button-hover-bg: #8f5d9e;
+  --default-button-bg: #5c3968;
+  --default-button-hover-bg: #7a4e88;
+  --close-button-bg: #3a2f42;
+  --close-button-hover-bg: #4d3d58;
+  --delete-button-bg: #8f3f38;
+  --delete-button-hover-bg: #a84c44;
+  --object-tools-bg: #261e2c;
+  --object-tools-hover-bg: #7a4e88;
+  --font-family-primary: "Outfit", "Segoe UI", sans-serif;
+  --font-family-secondary: "Outfit", "Segoe UI", sans-serif;
+}
+
+html[data-theme="light"] {
+  --z-ink: #2a1f30;
+  --z-muted: #6d5a74;
+  --z-bg: #f7f2f8;
+  --z-bg-2: #efe6f2;
+  --z-surface: #ffffff;
+  --z-surface-2: #f3ebf5;
+  --z-border: #d9cce0;
+  --primary: #7a4e88;
+  --secondary: #7a4e88;
+  --accent: #5c3968;
+  --primary-fg: #fff;
+  --body-fg: #2a1f30;
+  --body-bg: #f7f2f8;
+  --body-quiet-color: #6d5a74;
+  --body-medium-color: #4a3a52;
+  --body-loud-color: #1a1220;
+  --header-color: #fff;
+  --header-branding-color: #fff;
+  --header-bg: #5c3968;
+  --header-link-color: #f3eaf5;
+  --breadcrumbs-fg: #efe6f2;
+  --breadcrumbs-link-fg: #fff;
+  --breadcrumbs-bg: #7a4e88;
+  --link-fg: #5c3968;
+  --link-hover-color: #7a4e88;
+  --hairline-color: #d9cce0;
+  --border-color: #d9cce0;
+  --darkened-bg: #efe6f2;
+  --selected-bg: #e8dcf0;
+  --selected-row: #f0e6f4;
+  --button-bg: #7a4e88;
+  --button-hover-bg: #5c3968;
+  --default-button-bg: #5c3968;
+  --default-button-hover-bg: #7a4e88;
+  --object-tools-bg: #7a4e88;
+  --object-tools-hover-bg: #5c3968;
+}
+
+html {
+  font-family: var(--font-family-primary);
+}
+
+#header {
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: none;
+  padding: 0.65rem 1.25rem;
+}
+
+.zenode-admin-brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.zenode-admin-mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+  flex: none;
+}
+
+.zenode-admin-brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  gap: 0.12rem;
+}
+
+.zenode-admin-brand strong {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.zenode-admin-brand small {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+#branding h1,
+#branding h1 a:link,
+#branding h1 a:visited {
+  color: inherit;
+  font-weight: 700;
+}
+
+div.breadcrumbs {
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.85rem;
+}
+
+#content h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.module caption,
+.module h2,
+.inline-group h2 {
+  background: var(--z-surface-2);
+  color: var(--z-mint);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+
+html[data-theme="light"] .module caption,
+html[data-theme="light"] .module h2,
+html[data-theme="light"] .inline-group h2 {
+  color: var(--z-forest-deep);
+  background: var(--z-surface-2);
+}
+
+.module {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: none;
+}
+
+#changelist-filter h2 {
+  letter-spacing: 0.08em;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+  border-radius: 0.65rem;
+  font-weight: 650;
+}
+
+.object-tools a {
+  border-radius: 999px;
+  font-weight: 650;
+}
+
+#user-tools a {
+  border-bottom-color: transparent;
+}
+
+#user-tools a:focus,
+#user-tools a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.login #container {
+  background: radial-gradient(ellipse 80% 60% at 70% 80%, rgba(122, 78, 136, 0.48), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 15% 20%, rgba(214, 181, 218, 0.1), transparent 55%),
+    linear-gradient(145deg, #100e12 0%, #1a141f 48%, #3a2544 100%);
+  min-height: 100vh;
+}
+
+.login #header {
+  background: transparent;
+  border: 0;
+  justify-content: center;
+  padding: 2rem 1rem 0.5rem;
+}
+
+.login #branding {
+  float: none;
+}
+
+.login .zenode-admin-brand {
+  justify-content: center;
+}
+
+.login .zenode-admin-mark {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.login .zenode-admin-brand strong {
+  font-size: 1.2rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.login #main {
+  display: grid;
+  place-items: center;
+}
+
+.login #content {
+  padding: 1rem;
+}
+
+.login #content-main {
+  width: min(100%, 24rem);
+  background: color-mix(in srgb, var(--z-surface) 92%, transparent);
+  border: 1px solid var(--z-border);
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+
+.login .form-row label {
+  color: var(--z-muted);
+}
+
+.login .submit-row {
+  padding: 0;
+  margin-top: 0.75rem;
+  background: transparent;
+  border: 0;
+}
+
+.login .submit-row input {
+  width: 100%;
+}
+
+#nav-sidebar .current-model {
+  background: color-mix(in srgb, var(--z-forest) 35%, transparent);
+}
+
+.paginator a:link,
+.paginator a:visited {
+  background: var(--z-surface-2);
+}

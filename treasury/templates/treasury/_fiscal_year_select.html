@@ -1,0 +1,13 @@
+<form method="get" class="actions">
+  <select name="exercice" onchange="this.form.submit()" aria-label="Exercice">
+    {% if allow_all %}
+    <option value="tous"{% if not fiscal_year %} selected{% endif %}>Tous les exercices</option>
+    {% endif %}
+    {% for year in fiscal_years %}
+    <option value="{{ year.pk }}"{% if year == fiscal_year %} selected{% endif %}>
+      {{ year }}{% if year.is_closed %} (clôturé){% endif %}
+    </option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit">Afficher</button></noscript>
+</form>

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Stripe{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker">Intégrations</p>
+    <h1>Stripe</h1>
+  </div>
+  <div class="actions">
+    <a href="{% url 'integrations:list' %}" role="button" class="secondary outline">Retour</a>
+    {% if integration.is_ready %}
+    <form method="post" action="{% url 'integrations:stripe_sync' %}">
+      {% csrf_token %}
+      <button type="submit">Synchroniser maintenant</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="dash-grid">
+  <section class="panel">
+    <header><strong>Configuration</strong></header>
+    <div class="panel-body">
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.is_enabled.as_field_group }}
+        {{ form.import_mode.as_field_group }}
+        {{ form.api_key.as_field_group }}
+        {{ form.webhook_secret.as_field_group }}
+        {{ form.account.as_field_group }}
+        {{ form.category.as_field_group }}
+        {{ form.label_prefix.as_field_group }}
+        {{ form.purge_invoices.as_field_group }}
+        <button type="submit">Enregistrer</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header><strong>Webhook</strong></header>
+    <div class="panel-body">
+      {% if integration.import_mode == "payouts" %}
+      <p>Mode actuel : <strong>virements banque uniquement</strong> (montant net après frais).</p>
+      {% elif integration.import_mode == "invoices" %}
+      <p>Mode actuel : <strong>factures payées uniquement</strong> (montant brut).</p>
+      {% else %}
+      <p>Mode actuel : <strong>virements et factures</strong>.</p>
+      {% endif %}
+      <p>Dans Stripe → Développeurs → Webhooks, ajoutez un endpoint :</p>
+      <p><code style="word-break:break-all">{{ webhook_url }}</code></p>
+      <p class="muted">
+        Événement{{ integration.webhook_events|length|pluralize }} à écouter :
+        {% for event in integration.webhook_events %}
+        <code>{{ event }}</code>{% if not forloop.last %}, {% endif %}
+        {% empty %}
+        —
+        {% endfor %}
+      </p>
+      <p class="muted">
+        Statut :
+        {% if integration.is_ready %}<span class="badge badge-paid">prête</span>
+        {% else %}<span class="badge badge-draft">incomplète</span>{% endif %}
+        {% if integration.last_synced_at %}
+        · dernière sync {{ integration.last_synced_at|date:"d/m/Y H:i" }}
+        {% endif %}
+      </p>
+      <p><a href="{% url 'integrations:events' 'stripe' %}">Voir tous les imports</a></p>
+    </div>
+  </section>
+</div>
+
+<div class="section-title">
+  <h2>Derniers imports</h2>
+</div>
+<div class="table-shell">
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Description</th>
+      <th>Id Stripe</th>
+      <th class="amount">Montant</th>
+      <th>Opération</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for event in recent %}
+    <tr>
+      <td>{{ event.created_at|date:"d/m/Y H:i" }}</td>
+      <td>{{ event.description }}</td>
+      <td><code>{{ event.external_id }}</code></td>
+      <td class="amount income">{% if event.amount %}{{ event.amount|money }}{% endif %}</td>
+      <td>
+        {% if event.transaction %}
+        <a href="{{ event.transaction.get_absolute_url }}">voir</a>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="muted">Aucun import pour l'instant.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Notes de frais{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker">Remboursements</p>
+    <h1>Notes de frais</h1>
+  </div>
+  {% if can_submit_claims %}
+  <a href="{% url 'claims:create' %}" role="button">Nouvelle note de frais</a>
+  {% endif %}
+</div>
+
+<p class="actions" style="margin-bottom:1rem">
+  <a href="{% url 'claims:list' %}" role="button" class="{% if current_status %}secondary outline{% endif %}">Toutes</a>
+  {% for value, label in statuses %}
+  <a href="?statut={{ value }}" role="button" class="{% if current_status != value %}secondary outline{% endif %}">{{ label }}</a>
+  {% endfor %}
+</p>
+
+<div class="table-shell">
+<table>
+  <thead>
+    <tr>
+      <th>N°</th>
+      <th>Objet</th>
+      <th>Demandeur</th>
+      <th>Créée le</th>
+      <th>Statut</th>
+      <th class="amount">Montant</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for claim in claims %}
+    <tr>
+      <td><a href="{{ claim.get_absolute_url }}">{{ claim.number }}</a></td>
+      <td>{{ claim.title }}</td>
+      <td>{{ claim.requester_display }}</td>
+      <td>{{ claim.created_at|date:"d/m/Y" }}</td>
+      <td><span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span></td>
+      <td class="amount">{{ claim.amount|default:0|money }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="muted">Aucune note de frais.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

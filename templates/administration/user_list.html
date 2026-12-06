@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Utilisateurs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker"><a href="{% url 'admin_home' %}">Administration</a></p>
+    <h1>Utilisateurs</h1>
+  </div>
+  <a href="{% url 'admin_user_create' %}" role="button">Nouvel utilisateur</a>
+</div>
+
+<div class="overflow-auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Identifiant</th>
+        <th>Nom</th>
+        <th>Rôle</th>
+        <th>Statut</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in users %}
+      <tr>
+        <td>
+          <a href="{% url 'admin_user_edit' row.user.pk %}">{{ row.user.username }}</a>
+        </td>
+        <td>{{ row.user.get_full_name|default:"—" }}</td>
+        <td>{{ row.role_label }}</td>
+        <td>
+          {% if row.user.is_active %}
+          <span class="badge badge-ok">Actif</span>
+          {% else %}
+          <span class="badge badge-rejected">Inactif</span>
+          {% endif %}
+        </td>
+        <td class="actions-cell">
+          <a href="{% url 'admin_user_edit' row.user.pk %}">Modifier</a>
+          {% if row.user.pk != user.pk %}
+          <form method="post" action="{% url 'admin_user_toggle' row.user.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="link">
+              {% if row.user.is_active %}Désactiver{% else %}Réactiver{% endif %}
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty">Aucun utilisateur.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

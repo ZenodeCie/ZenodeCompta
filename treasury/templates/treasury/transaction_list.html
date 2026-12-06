@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Opérations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker">Trésorerie</p>
+    <h1>Opérations</h1>
+  </div>
+  {% if can_edit_books %}
+  <div class="actions">
+    <a href="{% url 'transaction_create' %}?sens=expense" role="button">Nouvelle dépense</a>
+    <a href="{% url 'transaction_create' %}?sens=income" role="button" class="secondary">Nouvelle recette</a>
+  </div>
+  {% endif %}
+</div>
+
+<form method="get" class="filters">
+  {% for field in filter_form %}
+  <label>{{ field.label }}{{ field }}</label>
+  {% endfor %}
+  <div class="actions">
+    <button type="submit">Filtrer</button>
+    <a href="{% url 'transaction_list' %}" class="secondary">Réinitialiser</a>
+  </div>
+</form>
+
+<p class="summary-line">
+  <span>Recettes <strong class="income">{{ total_income|money }}</strong></span>
+  <span>Dépenses <strong class="expense">{{ total_expenses|money }}</strong></span>
+  <span>Solde <strong>{{ net|money }}</strong></span>
+  <a href="{% url 'transactions_csv' %}?{{ querystring }}">Export CSV</a>
+</p>
+
+<div class="table-shell">
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Libellé</th>
+      <th>Catégorie</th>
+      <th>Compte</th>
+      <th class="amount">Montant</th>
+      <th title="Justificatifs">Pièces</th>
+      <th>Pointée</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for transaction in object_list %}
+    <tr>
+      <td>{{ transaction.date|date:"d/m/Y" }}</td>
+      <td>
+        <a href="{{ transaction.get_absolute_url }}">{{ transaction.label }}</a>
+        {% if transaction.payee %}<br><small class="muted">{{ transaction.payee }}</small>{% endif %}
+      </td>
+      <td>{{ transaction.category }}</td>
+      <td>{{ transaction.account }}</td>
+      <td class="amount {{ transaction.kind }}">
+        {% if not transaction.is_income %}-{% endif %}{{ transaction.amount|money }}
+      </td>
+      <td>{% if transaction.receipt_count %}{{ transaction.receipt_count }}{% else %}<span class="expense" title="Aucun justificatif">!</span>{% endif %}</td>
+      {% include "treasury/_reconciled.html" %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" class="muted">Aucune opération.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if is_paginated %}
+<nav class="pagination">
+  {% if page_obj.has_previous %}
+  <a href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">← Précédentes</a>
+  {% endif %}
+  <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Suivantes →</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

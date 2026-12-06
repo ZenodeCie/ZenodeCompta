@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Configuration{% endblock %}
+{% block body_class %}login-page setup-page{% endblock %}
+
+{% block content %}
+<article class="login-card setup-card">
+  <div class="login-brand">
+    <div class="login-lockup" aria-label="Zenode Compta">
+      <img class="login-mark" src="{% static 'img/logo-mark.png' %}" alt="">
+      <div class="login-wordmark">
+        <span>Zenode</span>
+        <span>Compta</span>
+      </div>
+    </div>
+    <p>Première configuration — paramétrez votre association pour commencer.</p>
+  </div>
+
+  <form method="post" class="setup-form" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <section class="setup-section">
+      <h2>Association</h2>
+      {{ form.organization_name.as_field_group }}
+    </section>
+
+    <section class="setup-section">
+      <h2>Compte administrateur</h2>
+      {{ form.username.as_field_group }}
+      <div class="setup-grid">
+        {{ form.first_name.as_field_group }}
+        {{ form.last_name.as_field_group }}
+      </div>
+      {{ form.password1.as_field_group }}
+      {{ form.password2.as_field_group }}
+    </section>
+
+    <section class="setup-section">
+      <h2>Exercice comptable</h2>
+      {{ form.fiscal_label.as_field_group }}
+      <div class="setup-grid">
+        {{ form.fiscal_start.as_field_group }}
+        {{ form.fiscal_end.as_field_group }}
+      </div>
+    </section>
+
+    <section class="setup-section">
+      <h2>Compte de trésorerie</h2>
+      {{ form.account_name.as_field_group }}
+      {{ form.account_type.as_field_group }}
+      {{ form.account_iban.as_field_group }}
+      <div class="setup-grid">
+        {{ form.opening_balance.as_field_group }}
+        {{ form.opening_date.as_field_group }}
+      </div>
+    </section>
+
+    <section class="setup-section">
+      <h2>Catégories</h2>
+      {{ form.seed_categories.as_field_group }}
+    </section>
+
+    <button type="submit">Lancer Zenode Compta</button>
+  </form>
+</article>
+{% endblock %}

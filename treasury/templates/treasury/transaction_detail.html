@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}{{ transaction.label }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ transaction.label }}</h1>
+  {% if can_edit_books and not transaction.locked %}
+  <div class="actions">
+    <a href="{% url 'transaction_update' transaction.pk %}" role="button" class="secondary">Modifier</a>
+    <a href="{% url 'transaction_delete' transaction.pk %}" role="button" class="secondary outline">Supprimer</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if transaction.locked %}
+<p class="message">Cette opération appartient à un exercice clôturé, elle n'est plus modifiable.</p>
+{% endif %}
+
+<table>
+  <tbody>
+    <tr><th>Date</th><td>{{ transaction.date|date:"d/m/Y" }}</td></tr>
+    <tr><th>Sens</th><td>{{ transaction.get_kind_display }}</td></tr>
+    <tr><th>Montant</th><td class="{{ transaction.kind }}"><strong>{{ transaction.amount|money }}</strong></td></tr>
+    <tr><th>Catégorie</th><td>{{ transaction.category }}</td></tr>
+    <tr><th>Compte</th><td><a href="{{ transaction.account.get_absolute_url }}">{{ transaction.account }}</a></td></tr>
+    <tr><th>Tiers</th><td>{{ transaction.payee|default:"—" }}</td></tr>
+    <tr><th>Moyen de paiement</th><td>{{ transaction.get_payment_method_display }}</td></tr>
+    <tr><th>N° de pièce</th><td>{{ transaction.reference|default:"—" }}</td></tr>
+    <tr><th>Pointée</th>{% include "treasury/_reconciled.html" %}</tr>
+    {% if transaction.notes %}<tr><th>Notes</th><td>{{ transaction.notes|linebreaksbr }}</td></tr>{% endif %}
+    {% if claim_lines %}
+    <tr>
+      <th>Note de frais</th>
+      <td>
+        {% regroup claim_lines by claim as claims %}
+        {% for group in claims %}
+        <a href="{{ group.grouper.get_absolute_url }}">{{ group.grouper }}</a>{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+      </td>
+    </tr>
+    {% endif %}
+  </tbody>
+</table>
+
+<h2>Justificatifs</h2>
+{% if receipts %}
+<ul>
+  {% for receipt in receipts %}
+  <li class="actions">
+    <a href="{{ receipt.get_absolute_url }}" target="_blank">{{ receipt }}</a>
+    <small class="muted">ajouté le {{ receipt.uploaded_at|date:"d/m/Y" }}</small>
+    {% if can_edit_books and not transaction.locked %}
+    <form method="post" action="{% url 'receipt_delete' receipt.pk %}" onsubmit="return confirm('Supprimer ce justificatif ?')">
+      {% csrf_token %}
+      <button type="submit" class="link">supprimer</button>
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">Aucun justificatif.</p>
+{% endif %}
+
+{% if can_edit_books and not transaction.locked %}
+<form method="post" action="{% url 'receipt_upload' transaction.pk %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <fieldset role="group">
+    {{ receipt_form.file }}
+    <button type="submit">Ajouter</button>
+  </fieldset>
+</form>
+{% endif %}
+
+<p><a href="{% url 'transaction_list' %}">← Toutes les opérations</a></p>
+{% endblock %}

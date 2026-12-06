@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Comptes{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker">Trésorerie</p>
+    <h1>Comptes</h1>
+  </div>
+  {% if can_edit_books %}
+  <a href="{% url 'account_create' %}" role="button">Nouveau compte</a>
+  {% endif %}
+</div>
+
+<section class="cards">
+  {% for account in accounts %}
+  <article class="stat-card {{ account.type }}{% if not account.is_active %} muted{% endif %}">
+    <span class="label">{{ account.get_type_display }}{% if not account.is_active %} · clos{% endif %}</span>
+    <div class="title"><a href="{{ account.get_absolute_url }}">{{ account }}</a></div>
+    <div class="figure">{{ account.current_balance|money }}</div>
+    {% if account.iban %}<p class="muted" style="margin:0.6rem 0 0;font-size:0.85rem">{{ account.iban }}</p>{% endif %}
+  </article>
+  {% empty %}
+  {% endfor %}
+  {% if accounts %}
+  <article class="stat-card total">
+    <span class="label">Total</span>
+    <div class="title">Trésorerie</div>
+    <div class="figure">{{ grand_total|money }}</div>
+  </article>
+  {% endif %}
+</section>
+
+{% if not accounts %}
+<p class="message">Aucun compte. Commencez par créer le compte bancaire et la caisse de l'association.</p>
+{% endif %}
+{% endblock %}

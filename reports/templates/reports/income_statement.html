@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Compte de résultat{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker">Rapports</p>
+    <h1>Compte de résultat</h1>
+  </div>
+  {% if fiscal_year %}
+  <div class="actions">
+    {% include "treasury/_fiscal_year_select.html" %}
+    <a href="{% url 'income_statement_csv' %}?exercice={{ fiscal_year.pk }}" role="button" class="secondary outline">CSV</a>
+    <a href="{% url 'transactions_csv' %}?fiscal_year={{ fiscal_year.pk }}" role="button" class="secondary outline">Opérations CSV</a>
+    <a href="{% url 'missing_receipts' %}?exercice={{ fiscal_year.pk }}" role="button" class="secondary outline">Sans justificatif</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if not statement %}
+<p class="message">Aucun exercice défini.{% if can_edit_books %} <a href="{% url 'fiscalyear_create' %}">Créer un exercice</a>.{% endif %}</p>
+{% else %}
+<p class="muted" style="margin-top:-0.4rem">
+  Du {{ fiscal_year.start_date|date:"d/m/Y" }} au {{ fiscal_year.end_date|date:"d/m/Y" }}
+  {% if fiscal_year.is_closed %}· exercice clôturé{% endif %}
+</p>
+
+<div class="dash-grid">
+  <section class="panel">
+    <header><strong>Dépenses</strong></header>
+    <div class="panel-body" style="padding-top:0.4rem">
+      <table>
+        <tbody>
+          {% for name, amount in statement.expenses %}
+          <tr><td>{{ name }}</td><td class="amount">{{ amount|money }}</td></tr>
+          {% empty %}
+          <tr><td class="muted" colspan="2">Aucune dépense.</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><th>Total des dépenses</th><th class="amount expense">{{ statement.total_expenses|money }}</th></tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <header><strong>Recettes</strong></header>
+    <div class="panel-body" style="padding-top:0.4rem">
+      <table>
+        <tbody>
+          {% for name, amount in statement.income %}
+          <tr><td>{{ name }}</td><td class="amount">{{ amount|money }}</td></tr>
+          {% empty %}
+          <tr><td class="muted" colspan="2">Aucune recette.</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><th>Total des recettes</th><th class="amount income">{{ statement.total_income|money }}</th></tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+
+<article class="stat-card total" style="margin-bottom:1.5rem">
+  <span class="label">{% if statement.result >= 0 %}Excédent{% else %}Déficit{% endif %} de l'exercice</span>
+  <div class="figure">{{ statement.result|money }}</div>
+</article>
+
+{% if statement.waived_claims %}
+<div class="section-title">
+  <h2>Abandons de frais</h2>
+</div>
+<p class="muted">Frais engagés par des bénévoles qui ont renoncé à leur remboursement. Ils n'apparaissent pas dans la trésorerie mais constituent des dons à l'association.</p>
+<div class="table-shell">
+<table>
+  <tbody>
+    {% for claim in statement.waived_claims %}
+    <tr>
+      <td><a href="{{ claim.get_absolute_url }}">{{ claim.number }}</a></td>
+      <td>{{ claim.requester_display }}</td>
+      <td>{{ claim.settled_on|date:"d/m/Y" }}</td>
+      <td class="amount">{{ claim.amount|money }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><th colspan="3">Total</th><th class="amount">{{ statement.total_waived|money }}</th></tr>
+  </tfoot>
+</table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

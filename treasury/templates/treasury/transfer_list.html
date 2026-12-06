@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Virements internes{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Virements internes</h1>
+  {% if can_edit_books %}
+  <a href="{% url 'transfer_create' %}" role="button">Nouveau virement</a>
+  {% endif %}
+</div>
+<p class="muted">Mouvements entre les comptes de l'association, par exemple un dépôt d'espèces en banque. Ils n'entrent ni dans les recettes ni dans les dépenses.</p>
+
+<table class="striped">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>De</th>
+      <th>Vers</th>
+      <th>Libellé</th>
+      <th class="amount">Montant</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for transfer in object_list %}
+    <tr>
+      <td>{{ transfer.date|date:"d/m/Y" }}</td>
+      <td>{{ transfer.from_account }}</td>
+      <td>{{ transfer.to_account }}</td>
+      <td>{{ transfer.label }}</td>
+      <td class="amount">{{ transfer.amount|money }}</td>
+      <td>
+        {% if can_edit_books and not transfer.locked %}
+        <a href="{% url 'transfer_update' transfer.pk %}">modifier</a> ·
+        <a href="{% url 'transfer_delete' transfer.pk %}">supprimer</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="muted">Aucun virement.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if is_paginated %}
+<nav class="pagination">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Précédents</a>{% endif %}
+  <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Suivants →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

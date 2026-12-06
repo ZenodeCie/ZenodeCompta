@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Opérations sans justificatif{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Opérations sans justificatif</h1>
+  {% include "treasury/_fiscal_year_select.html" with allow_all=True %}
+</div>
+
+<table class="striped">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Libellé</th>
+      <th>Catégorie</th>
+      <th>Compte</th>
+      <th class="amount">Montant</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for transaction in transactions %}
+    <tr>
+      <td>{{ transaction.date|date:"d/m/Y" }}</td>
+      <td><a href="{{ transaction.get_absolute_url }}">{{ transaction.label }}</a></td>
+      <td>{{ transaction.category }}</td>
+      <td>{{ transaction.account }}</td>
+      <td class="amount {{ transaction.kind }}">{% if not transaction.is_income %}-{% endif %}{{ transaction.amount|money }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="muted">Toutes les opérations ont un justificatif.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

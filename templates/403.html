@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Accès refusé{% endblock %}
+
+{% block content %}
+<h1>Accès refusé</h1>
+<p>Vous n'avez pas les droits nécessaires pour accéder à cette page.</p>
+<p><a href="{% url 'dashboard' %}">Retour à l'accueil</a></p>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {% if field.is_hidden %}{{ field }}{% else %}{{ field.as_field_group }}{% endif %}
+  {% endfor %}
+  <div class="actions">
+    <button type="submit">Enregistrer</button>
+    {% if save_another %}
+    <button type="submit" name="_another" class="secondary">Enregistrer et saisir une autre</button>
+    {% endif %}
+    <a href="{{ cancel_url|default:'/' }}" role="button" class="secondary outline">Annuler</a>
+  </div>
+</form>
+{% endblock %}

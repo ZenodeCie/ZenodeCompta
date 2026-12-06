@@ -1,0 +1,111 @@
+{% load static %}<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}{% endblock %} · Zenode Compta</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <script>
+    (() => {
+      const key = "zenode-theme";
+      const stored = localStorage.getItem(key);
+      const theme = stored || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="{% static 'vendor/pico.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% if user.is_authenticated %}
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{% url 'dashboard' %}" class="brand">
+          <img class="brand-mark" src="{% static 'img/logo-mark.png' %}" alt="">
+          <span class="brand-text">
+            {% if organization and organization.name %}{{ organization.name }}{% else %}Zenode{% endif %}
+            <small>Compta</small>
+          </span>
+      </a>
+
+      <ul class="nav-links">
+        {% if can_view_books %}
+        <li><a href="{% url 'dashboard' %}">Tableau de bord</a></li>
+        <li><a href="{% url 'transaction_list' %}">Opérations</a></li>
+        <li><a href="{% url 'account_list' %}">Comptes</a></li>
+        <li><a href="{% url 'transfer_list' %}">Virements</a></li>
+        {% if can_edit_books %}
+        <li><a href="{% url 'recurring_list' %}">Paiements réguliers</a></li>
+        {% endif %}
+        {% endif %}
+        <li><a href="{% url 'claims:list' %}">Notes de frais</a></li>
+        {% if can_view_books %}
+        <li><a href="{% url 'income_statement' %}">Rapports</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-tools">
+        <button type="button" class="icon-btn theme-toggle" title="Changer de thème" aria-label="Changer de thème">
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+          </svg>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/>
+          </svg>
+        </button>
+        <details class="dropdown">
+          <summary>{{ user.get_full_name|default:user.get_username }}</summary>
+          <ul dir="rtl">
+              {% if can_edit_books %}
+              <li><a href="{% url 'admin_home' %}">Administration</a></li>
+              {% endif %}
+            <li><a href="{% url 'password_change' %}">Mot de passe</a></li>
+            <li>
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="link">Déconnexion</button>
+              </form>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </header>
+  {% else %}
+  <div class="login-tools">
+    <button type="button" class="icon-btn theme-toggle" title="Changer de thème" aria-label="Changer de thème">
+      <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      </svg>
+      <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/>
+      </svg>
+    </button>
+  </div>
+  {% endif %}
+
+  <main class="container">
+    {% for message in messages %}
+    <p class="message message-{{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    (() => {
+      const key = "zenode-theme";
+      document.querySelectorAll(".theme-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", next);
+          localStorage.setItem(key, next);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

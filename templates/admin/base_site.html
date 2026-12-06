@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Zenode Compta') }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name" class="zenode-admin-brand">
+  <a href="{% url 'admin:index' %}">
+    <img src="{% static 'img/logo-mark.png' %}" alt="" class="zenode-admin-mark" width="28" height="28">
+    <span>
+      <strong>{{ site_header|default:_('Zenode Compta') }}</strong>
+      <small>Administration</small>
+    </span>
+  </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

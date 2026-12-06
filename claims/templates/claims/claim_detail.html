@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}{{ claim.number }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ claim.number }} · {{ claim.title }}</h1>
+    <p class="muted">
+      {{ claim.requester_display }} · créée le {{ claim.created_at|date:"d/m/Y" }}
+      · <span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span>
+    </p>
+  </div>
+  {% if can_edit %}
+  <div class="actions">
+    <a href="{% url 'claims:update' claim.pk %}" role="button" class="secondary outline">Modifier</a>
+    <form method="post" action="{% url 'claims:delete' claim.pk %}" onsubmit="return confirm('Supprimer cette note de frais ?')">
+      {% csrf_token %}
+      <button type="submit" class="secondary outline">Supprimer</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if claim.notes %}<p>{{ claim.notes|linebreaksbr }}</p>{% endif %}
+
+{% if claim.review_comment %}
+<p class="message">Commentaire du trésorier : {{ claim.review_comment }}</p>
+{% endif %}
+
+<table class="striped">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Description</th>
+      <th>Catégorie</th>
+      <th>Justificatif</th>
+      <th class="amount">Montant</th>
+      {% if can_edit %}<th></th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in lines %}
+    <tr>
+      <td>{{ line.date|date:"d/m/Y" }}</td>
+      <td>{{ line.description }}</td>
+      <td>{{ line.category }}</td>
+      <td>
+        {% if line.receipt %}
+        <a href="{{ line.receipt.get_absolute_url }}" target="_blank">{{ line.receipt }}</a>
+        {% else %}<span class="expense">manquant</span>{% endif %}
+      </td>
+      <td class="amount">{{ line.amount|money }}</td>
+      {% if can_edit %}
+      <td>
+        <form method="post" action="{% url 'claims:line_delete' claim.pk line.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="link">retirer</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="muted">Aucune dépense pour l'instant.</td></tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th colspan="4">Total</th>
+      <th class="amount">{{ claim.total|money }}</th>
+      {% if can_edit %}<th></th>{% endif %}
+    </tr>
+    {% if amount_paid %}
+    <tr>
+      <th colspan="4">Déjà remboursé</th>
+      <th class="amount income">{{ amount_paid|money }}</th>
+      {% if can_edit %}<th></th>{% endif %}
+    </tr>
+    <tr>
+      <th colspan="4">Reste à rembourser</th>
+      <th class="amount expense">{{ amount_remaining|money }}</th>
+      {% if can_edit %}<th></th>{% endif %}
+    </tr>
+    {% endif %}
+  </tfoot>
+</table>
+
+{% if line_form %}
+<article>
+  <header><strong>Ajouter une dépense</strong></header>
+  <form method="post" action="{% url 'claims:line_add' claim.pk %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ line_form.non_field_errors }}
+    <div class="grid">
+      {{ line_form.date.as_field_group }}
+      {{ line_form.category.as_field_group }}
+      {{ line_form.amount.as_field_group }}
+    </div>
+    {{ line_form.description.as_field_group }}
+    {{ line_form.receipt_file.as_field_group }}
+    <button type="submit">Ajouter</button>
+  </form>
+</article>
+{% endif %}
+
+<div class="actions">
+  {% if can_edit and lines %}
+  <form method="post" action="{% url 'claims:action' claim.pk 'soumettre' %}">
+    {% csrf_token %}
+    <button type="submit">Soumettre au trésorier</button>
+  </form>
+  {% endif %}
+
+  {% if can_reopen %}
+  <form method="post" action="{% url 'claims:action' claim.pk 'rouvrir' %}">
+    {% csrf_token %}
+    <button type="submit" class="secondary">Corriger et resoumettre</button>
+  </form>
+  {% endif %}
+
+  {% if can_review and claim.status == "submitted" %}
+  <form method="post" action="{% url 'claims:action' claim.pk 'valider' %}">
+    {% csrf_token %}
+    <button type="submit">Valider</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if can_review and claim.status == "submitted" or can_review and claim.status == "approved" %}
+<details>
+  <summary>Refuser la note</summary>
+  <form method="post" action="{% url 'claims:action' claim.pk 'refuser' %}">
+    {% csrf_token %}
+    <label>Motif<input type="text" name="comment" maxlength="255"></label>
+    <button type="submit" class="contrast">Refuser</button>
+  </form>
+</details>
+{% endif %}
+
+{% if payment_form %}
+<div class="grid">
+  <article>
+    <header><strong>Rembourser</strong></header>
+    <p class="muted">
+      Reste dû : <strong>{{ amount_remaining|money }}</strong>
+      sur {{ claim.total|money }}.
+      Vous pouvez verser seulement une partie maintenant.
+    </p>
+    <form method="post" action="{% url 'claims:action' claim.pk 'rembourser' %}">
+      {% csrf_token %}
+      {{ payment_form }}
+      <button type="submit">Enregistrer ce versement</button>
+    </form>
+  </article>
+  {% if waive_form %}
+  <article>
+    <header><strong>Abandon de frais</strong></header>
+    <p class="muted">Le bénévole renonce au remboursement. Le montant est considéré comme un don à l'association et peut ouvrir droit à un reçu fiscal. Aucun mouvement de trésorerie n'est enregistré.</p>
+    <form method="post" action="{% url 'claims:action' claim.pk 'abandonner' %}">
+      {% csrf_token %}
+      {{ waive_form }}
+      <button type="submit" class="secondary">Enregistrer l'abandon</button>
+    </form>
+  </article>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if claim_payments %}
+<div class="section-title">
+  <h2>Versements</h2>
+</div>
+<table class="striped">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Compte</th>
+      <th>Libellé</th>
+      <th class="amount">Montant</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for payment in claim_payments %}
+    <tr>
+      <td>{{ payment.date|date:"d/m/Y" }}</td>
+      <td>{{ payment.transaction.account }}</td>
+      <td>{{ payment.transaction.label }}</td>
+      <td class="amount expense">{{ payment.amount|money }}</td>
+      <td>
+        {% if can_view_books %}
+        <a href="{{ payment.transaction.get_absolute_url }}">voir l'écriture</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if claim.status == "paid" %}
+<p class="muted">Soldée le {{ claim.settled_on|date:"d/m/Y" }}.</p>
+{% elif claim.status == "waived" %}
+<p>Abandon de frais enregistré le {{ claim.settled_on|date:"d/m/Y" }}.</p>
+{% endif %}
+
+<p><a href="{% url 'claims:list' %}">← Toutes les notes de frais</a></p>
+{% endblock %}

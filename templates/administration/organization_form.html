@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker"><a href="{% url 'admin_home' %}">Administration</a></p>
+    <h1>{{ title }}</h1>
+  </div>
+</div>
+
+<form method="post" class="admin-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {{ field.as_field_group }}
+  {% endfor %}
+  <div class="actions">
+    <button type="submit">Enregistrer</button>
+    <a href="{% url 'admin_home' %}" role="button" class="secondary outline">Retour</a>
+  </div>
+</form>
+{% endblock %}

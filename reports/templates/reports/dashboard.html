@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker">Vue d'ensemble</p>
+    <h1>Tableau de bord</h1>
+  </div>
+  {% if can_edit_books %}
+  <div class="actions">
+    <a href="{% url 'transaction_create' %}?sens=expense" role="button">Nouvelle dépense</a>
+    <a href="{% url 'transaction_create' %}?sens=income" role="button" class="secondary">Nouvelle recette</a>
+  </div>
+  {% endif %}
+</div>
+
+<section class="cards">
+  {% for account in accounts %}
+  <article class="stat-card {{ account.type }}">
+    <span class="label">{{ account.get_type_display }}</span>
+    <div class="title"><a href="{{ account.get_absolute_url }}">{{ account }}</a></div>
+    <div class="figure">{{ account.current_balance|money }}</div>
+  </article>
+  {% endfor %}
+  <article class="stat-card total">
+    <span class="label">Total</span>
+    <div class="title">Trésorerie</div>
+    <div class="figure">{{ treasury_total|money }}</div>
+  </article>
+</section>
+
+{% if not accounts %}
+<p class="message">Aucun compte pour l'instant. <a href="{% url 'account_create' %}">Créez le compte bancaire et la caisse</a> de l'association.</p>
+{% endif %}
+
+<div class="dash-grid">
+  <section class="panel">
+    <header>
+      <strong>{% if fiscal_year %}Exercice {{ fiscal_year }}{% else %}Exercice{% endif %}</strong>
+      {% if statement %}<a href="{% url 'income_statement' %}">Voir le détail</a>{% endif %}
+    </header>
+    <div class="panel-body">
+      {% if statement %}
+      <div class="metric-row">
+        <span>Recettes</span>
+        <span class="amount income">{{ statement.total_income|money }}</span>
+      </div>
+      <div class="metric-row">
+        <span>Dépenses</span>
+        <span class="amount expense">{{ statement.total_expenses|money }}</span>
+      </div>
+      <div class="metric-row total">
+        <span>Résultat</span>
+        <span class="amount">{{ statement.result|money }}</span>
+      </div>
+      {% if missing_count %}
+      <p style="margin: 1rem 0 0">
+        <a href="{% url 'missing_receipts' %}?exercice={{ fiscal_year.pk }}">
+          {{ missing_count }} opération{{ missing_count|pluralize }} sans justificatif
+        </a>
+      </p>
+      {% endif %}
+      {% else %}
+      <p class="empty">Aucun exercice défini.{% if can_edit_books %} <a href="{% url 'fiscalyear_create' %}">Créer l'exercice en cours</a>.{% endif %}</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <header>
+      <strong>Notes de frais en attente</strong>
+      <a href="{% url 'claims:list' %}?statut=submitted">Tout voir</a>
+    </header>
+    <div class="panel-body">
+      {% if pending_claims %}
+      <ul>
+        {% for claim in pending_claims %}
+        <li>
+          <a href="{{ claim.get_absolute_url }}">{{ claim.number }}</a>
+          <span>{{ claim.title }}</span>
+          <span class="muted">· {{ claim.requester_display }}</span>
+          <span class="badge badge-{{ claim.status }}">{{ claim.get_status_display }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">Rien à traiter.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<div class="section-title">
+  <h2>Dernières opérations</h2>
+  <a href="{% url 'transaction_list' %}">Toutes les opérations</a>
+</div>
+<div class="table-shell">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Libellé</th>
+        <th>Catégorie</th>
+        <th>Compte</th>
+        <th class="amount">Montant</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for transaction in recent %}
+      <tr>
+        <td>{{ transaction.date|date:"d/m/Y" }}</td>
+        <td><a href="{{ transaction.get_absolute_url }}">{{ transaction.label }}</a></td>
+        <td>{{ transaction.category }}</td>
+        <td>{{ transaction.account }}</td>
+        <td class="amount {{ transaction.kind }}">{% if not transaction.is_income %}-{% endif %}{{ transaction.amount|money }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="muted">Aucune opération.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

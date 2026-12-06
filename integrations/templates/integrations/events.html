@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}Imports {{ integration }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker">Intégrations</p>
+    <h1>Imports {{ integration }}</h1>
+  </div>
+  <a href="{{ integration.get_absolute_url }}" role="button" class="secondary outline">Retour</a>
+</div>
+
+<div class="table-shell">
+<table>
+  <thead>
+    <tr>
+      <th>Importé le</th>
+      <th>Description</th>
+      <th>Id</th>
+      <th class="amount">Montant</th>
+      <th>Opération</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for event in events %}
+    <tr>
+      <td>{{ event.created_at|date:"d/m/Y H:i" }}</td>
+      <td>{{ event.description }}</td>
+      <td><code>{{ event.external_id }}</code></td>
+      <td class="amount income">{% if event.amount %}{{ event.amount|money }}{% endif %}</td>
+      <td>
+        {% if event.transaction %}
+        <a href="{{ event.transaction.get_absolute_url }}">{{ event.transaction.label }}</a>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="muted">Aucun événement.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

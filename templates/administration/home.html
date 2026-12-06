@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Administration{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="page-kicker">Paramètres</p>
+    <h1>Administration</h1>
+  </div>
+</div>
+
+<div class="admin-grid">
+  <a class="admin-tile" href="{% url 'admin_organization' %}">
+    <span class="admin-tile-label">Association</span>
+    <strong>{{ organization.name|default:"Sans nom" }}</strong>
+    <span class="muted">Nom affiché dans l'application</span>
+  </a>
+
+  <a class="admin-tile" href="{% url 'admin_user_list' %}">
+    <span class="admin-tile-label">Utilisateurs</span>
+    <strong>{{ active_count }} actif{{ active_count|pluralize }}</strong>
+    <span class="muted">{{ user_count }} compte{{ user_count|pluralize }} au total</span>
+  </a>
+
+  <a class="admin-tile" href="{% url 'category_list' %}">
+    <span class="admin-tile-label">Catégories</span>
+    <strong>Recettes &amp; dépenses</strong>
+    <span class="muted">Plan comptable simplifié</span>
+  </a>
+
+  <a class="admin-tile" href="{% url 'fiscalyear_list' %}">
+    <span class="admin-tile-label">Exercices</span>
+    <strong>Périodes comptables</strong>
+    <span class="muted">Ouverture et clôture</span>
+  </a>
+
+  <a class="admin-tile" href="{% url 'integrations:list' %}">
+    <span class="admin-tile-label">Intégrations</span>
+    <strong>Stripe &amp; imports</strong>
+    <span class="muted">Connexions externes</span>
+  </a>
+
+  <a class="admin-tile" href="{% url 'account_list' %}">
+    <span class="admin-tile-label">Comptes</span>
+    <strong>Banque &amp; caisse</strong>
+    <span class="muted">Comptes de trésorerie</span>
+  </a>
+
+  <a class="admin-tile" href="{% url 'recurring_list' %}">
+    <span class="admin-tile-label">Paiements réguliers</span>
+    <strong>Loyers, abonnements…</strong>
+    <span class="muted">Échéances automatiques</span>
+  </a>
+</div>
+{% endblock %}
