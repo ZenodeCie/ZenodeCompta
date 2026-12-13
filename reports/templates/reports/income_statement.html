@@ -11,10 +11,7 @@
   </div>
   {% if fiscal_year %}
   <div class="actions">
-    {% include "treasury/_fiscal_year_select.html" %}
-    <a href="{% url 'income_statement_csv' %}?exercice={{ fiscal_year.pk }}" role="button" class="secondary outline">CSV</a>
-    <a href="{% url 'transactions_csv' %}?fiscal_year={{ fiscal_year.pk }}" role="button" class="secondary outline">Opérations CSV</a>
-    <a href="{% url 'missing_receipts' %}?exercice={{ fiscal_year.pk }}" role="button" class="secondary outline">Sans justificatif</a>
+    {% include "reports/_export_actions.html" with current="result" %}
   </div>
   {% endif %}
 </div>

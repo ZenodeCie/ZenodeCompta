@@ -15,7 +15,7 @@ copiant.
 - Justificatifs (PDF ou images) attachés aux opérations, servis uniquement aux utilisateurs connectés
 - Notes de frais : saisie par les membres, validation, remboursement ou abandon de frais
 - Exercices comptables, avec clôture qui verrouille les écritures
-- Compte de résultat par exercice, export CSV (compatible Excel / LibreOffice), liste des opérations sans justificatif
+- Compte de résultat et statistiques par exercice, rapport PDF (pièces justificatives incluses), export CSV, liste des opérations sans justificatif
 - Intégrations externes : Stripe (import automatique des factures d'abonnement payées via webhook ou synchronisation manuelle)
 
 ## Rôles
@@ -93,6 +93,17 @@ gunicorn zenode.wsgi --bind 127.0.0.1:8000
 | `SECURE_COOKIES`       | `0`                    | `1` pour des cookies HTTPS uniquement                 |
 | `DEBUG`                | `0`                    | `1` en développement seulement                        |
 
+## Rapport d'exercice
+
+Depuis **Rapports**, pour l'exercice choisi :
+
+- **Statistiques** : évolution mensuelle, répartition par catégorie, trésorerie, comparaison avec l'exercice précédent, taux de justificatifs et de pointage
+- **Rapport PDF** : le même dossier en A4 (compte de résultat, situation de trésorerie, relevés, journal, notes de frais, contrôles) avec les pièces justificatives en annexe
+- **PDF sans pièces** : la même synthèse, sans les scans
+- les exports CSV existants (compte de résultat et journal)
+
+Le trésorier et le vérificateur peuvent les télécharger. La sauvegarde ZIP de l'administration reste une copie technique de l'instance, distincte de ce rapport.
+
 ## Sauvegarde
 
 Tout est dans `DATA_DIR` : `zenode.sqlite3` et le dossier `media/` des
@@ -112,7 +123,7 @@ Restaurer revient à remettre ces fichiers en place.
 zenode/     configuration Django
 treasury/   comptes, catégories, opérations, virements, justificatifs, exercices
 claims/     notes de frais (claims/services.py contient le cycle de vie)
-reports/       tableau de bord, compte de résultat, exports CSV
+reports/       tableau de bord, compte de résultat, statistiques, rapport PDF, exports CSV
 integrations/  Stripe et futures connexions API (clés chiffrées, webhooks)
 templates/     gabarits communs
 static/        CSS, polices, logo, Pico.css et htmx

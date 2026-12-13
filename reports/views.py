@@ -10,7 +10,8 @@ from treasury.models import ZERO, Account, FiscalYear, Kind, Transaction
 from treasury.roles import can_view_books, require
 from treasury.views import selected_fiscal_year
 
-from .statements import income_statement, missing_receipts
+from .pdf import render_fiscal_pdf, report_filename
+from .statements import build_fiscal_report, income_statement, missing_receipts
 
 
 def decimal_fr(value):
@@ -131,6 +132,32 @@ def transactions_csv(request):
                 "oui" if entry.reconciled else "non",
             ]
         )
+    return response
+
+
+@require(can_view_books)
+def stats_view(request):
+    fiscal_year = selected_fiscal_year(request) or FiscalYear.current()
+    return render(
+        request,
+        "reports/stats.html",
+        {
+            "fiscal_year": fiscal_year,
+            "fiscal_years": FiscalYear.objects.all(),
+            "report": build_fiscal_report(fiscal_year) if fiscal_year else None,
+        },
+    )
+
+
+@require(can_view_books)
+def fiscal_report_pdf(request):
+    fiscal_year = selected_fiscal_year(request) or FiscalYear.current()
+    if fiscal_year is None:
+        return redirect("income_statement")
+    include_receipts = request.GET.get("pieces", "1") != "0"
+    payload = render_fiscal_pdf(build_fiscal_report(fiscal_year), include_receipts=include_receipts)
+    response = HttpResponse(payload, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{report_filename(fiscal_year.label)}"'
     return response
 
 

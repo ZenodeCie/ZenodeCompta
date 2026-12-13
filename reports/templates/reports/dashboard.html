@@ -40,7 +40,12 @@
   <section class="panel">
     <header>
       <strong>{% if fiscal_year %}Exercice {{ fiscal_year }}{% else %}Exercice{% endif %}</strong>
-      {% if statement %}<a href="{% url 'income_statement' %}">Voir le détail</a>{% endif %}
+      {% if statement %}
+      <span>
+        <a href="{% url 'income_statement' %}{% if fiscal_year %}?exercice={{ fiscal_year.pk }}{% endif %}">Résultat</a>
+        · <a href="{% url 'stats' %}{% if fiscal_year %}?exercice={{ fiscal_year.pk }}{% endif %}">Statistiques</a>
+      </span>
+      {% endif %}
     </header>
     <div class="panel-body">
       {% if statement %}
