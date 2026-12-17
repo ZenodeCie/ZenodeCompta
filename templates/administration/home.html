@@ -23,6 +23,12 @@
     <span class="muted">{{ user_count }} compte{{ user_count|pluralize }} au total</span>
   </a>
 
+  <a class="admin-tile" href="{% url 'security:account' %}">
+    <span class="admin-tile-label">Sécurité</span>
+    <strong>A2F &amp; audit</strong>
+    <span class="muted">Politiques, verrouillage, journal</span>
+  </a>
+
   <a class="admin-tile" href="{% url 'category_list' %}">
     <span class="admin-tile-label">Catégories</span>
     <strong>Recettes &amp; dépenses</strong>

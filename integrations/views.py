@@ -8,6 +8,8 @@ from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from security.audit import log_event
+from security.models import AuditEvent
 from treasury.roles import can_edit_books, require
 
 from . import stripe_sync
@@ -55,6 +57,11 @@ def stripe_detail(request):
                 messages.success(request, "Configuration Stripe enregistrée.")
         else:
             messages.success(request, "Configuration Stripe enregistrée.")
+        log_event(
+            request,
+            action=AuditEvent.Action.STRIPE_CONFIG,
+            detail=f"mode={mode} enabled={integration.is_enabled}",
+        )
         return redirect("integrations:stripe")
 
     webhook_url = request.build_absolute_uri(reverse("integrations:stripe_webhook"))
@@ -89,6 +96,11 @@ def stripe_sync_view(request):
         messages.error(request, f"Erreur Stripe : {error.user_message or error}")
     else:
         count = len(created)
+        log_event(
+            request,
+            action=AuditEvent.Action.STRIPE_SYNC,
+            detail=f"created={count}",
+        )
         if count:
             messages.success(request, f"{count} écriture(s) Stripe importée(s).")
         else:

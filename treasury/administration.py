@@ -1,10 +1,14 @@
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.models import Group, User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.views.decorators.http import require_POST
+
+from security.audit import log_event
+from security.models import AuditEvent
 
 from .models import Organization
 from .roles import MEMBER, TREASURER, VIEWER, can_edit_books, require
@@ -99,6 +103,17 @@ class UserForm(forms.Form):
                 self.add_error("password1", "Mot de passe requis.")
             elif p1 != p2:
                 self.add_error("password2", "Les mots de passe ne correspondent pas.")
+            elif p1:
+                user = self.instance or User(
+                    username=cleaned.get("username") or "",
+                    first_name=cleaned.get("first_name") or "",
+                    last_name=cleaned.get("last_name") or "",
+                    email=cleaned.get("email") or "",
+                )
+                try:
+                    validate_password(p1, user=user)
+                except ValidationError as exc:
+                    self.add_error("password1", exc)
         return cleaned
 
 
@@ -162,6 +177,12 @@ def user_create(request):
                 is_active=data.get("is_active", True),
             )
             set_user_role(user, data["role"])
+        log_event(
+            request,
+            action=AuditEvent.Action.USER_CREATE,
+            target=user.username,
+            detail=f"role={data['role']}",
+        )
         messages.success(request, f"Utilisateur « {user.username} » créé.")
         return redirect("admin_user_list")
     return render(
@@ -194,6 +215,12 @@ def user_edit(request, pk):
                 user.set_password(data["password1"])
             user.save()
             set_user_role(user, data["role"])
+        log_event(
+            request,
+            action=AuditEvent.Action.USER_UPDATE,
+            target=user.username,
+            detail=f"role={data['role']}",
+        )
         messages.success(request, "Utilisateur enregistré.")
         return redirect("admin_user_list")
 
@@ -219,5 +246,11 @@ def user_toggle_active(request, pk):
     user.is_active = not user.is_active
     user.save(update_fields=["is_active"])
     state = "réactivé" if user.is_active else "désactivé"
+    log_event(
+        request,
+        action=AuditEvent.Action.USER_TOGGLE,
+        target=user.username,
+        detail=state,
+    )
     messages.success(request, f"Compte « {user.username} » {state}.")
     return redirect("admin_user_list")

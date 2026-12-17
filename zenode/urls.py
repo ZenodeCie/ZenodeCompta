@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from security.views import ZenodeLoginView, logout_and_audit
 from treasury import administration as office
 from treasury import backup_views
 from treasury.setup import SetupView
@@ -38,17 +39,14 @@ urlpatterns = [
 
     # Django admin technique conservé hors menu (dépannage avancé).
     path("_django/", admin.site.urls),
-    path(
-        "connexion/",
-        auth_views.LoginView.as_view(redirect_authenticated_user=True),
-        name="login",
-    ),
-    path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
+    path("connexion/", ZenodeLoginView.as_view(), name="login"),
+    path("deconnexion/", logout_and_audit, name="logout"),
     path(
         "mot-de-passe/",
         auth_views.PasswordChangeView.as_view(success_url="/"),
         name="password_change",
     ),
+    path("", include("security.urls")),
     path("", include("reports.urls")),
     path("", include("treasury.urls")),
     path("notes-de-frais/", include("claims.urls")),

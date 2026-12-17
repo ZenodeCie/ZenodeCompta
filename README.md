@@ -16,7 +16,8 @@ copiant.
 - Notes de frais : saisie par les membres, validation, remboursement ou abandon de frais
 - Exercices comptables, avec clôture qui verrouille les écritures
 - Compte de résultat et statistiques par exercice, rapport PDF (pièces justificatives incluses), export CSV, liste des opérations sans justificatif
-- Intégrations externes : Stripe (import automatique des factures d'abonnement payées via webhook ou synchronisation manuelle)
+- Intégrations externes : Stripe (webhook + synchronisation manuelle + rattrapage horaire)
+- Sécurité : A2F (TOTP), politiques configurables, verrouillage login, journal d'audit, durcissement HTTPS en production
 
 ## Rôles
 
@@ -125,6 +126,7 @@ treasury/   comptes, catégories, opérations, virements, justificatifs, exercic
 claims/     notes de frais (claims/services.py contient le cycle de vie)
 reports/       tableau de bord, compte de résultat, statistiques, rapport PDF, exports CSV
 integrations/  Stripe et futures connexions API (clés chiffrées, webhooks)
+security/      A2F, politiques, verrouillage, journal d'audit
 templates/     gabarits communs
 static/        CSS, polices, logo, Pico.css et htmx
 tests/         tests pytest
@@ -144,6 +146,23 @@ Dans **Administration** → Intégrations → Stripe :
 
 Par défaut seuls les **payouts** (montant net en banque) sont importés. Une pièce
 justificative est attachée automatiquement. Les clés sont chiffrées avec `SECRET_KEY`.
+
+En déploiement PM2 (`ecosystem.config.cjs`), un cron `zenode-stripe-sync` exécute
+`manage.py sync_stripe` **toutes les heures** pour rattraper les événements manqués
+(en complément du webhook et du bouton manuel).
+
+### Sécurité
+
+Dans **Administration** → Sécurité :
+
+- Politique A2F : optionnelle, obligatoire pour les trésoriers, ou pour tous
+- Verrouillage après N échecs de connexion
+- Expiration de session par inactivité
+- Journal d'audit (connexions, A2F, users, backups, Stripe…)
+
+Chaque utilisateur active l'A2F depuis le menu **Sécurité** (application TOTP +
+codes de secours). Avec `DEBUG=0`, cookies sécurisés, HSTS et redirect HTTPS sont
+activés (voir `.env.example` : `TRUST_PROXY`, `SECURE_COOKIES`, `SECURE_SSL_REDIRECT`).
 
 
 ## Licence

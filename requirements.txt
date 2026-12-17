@@ -4,6 +4,8 @@ whitenoise>=6.8,<7
 
 stripe>=11,<14
 cryptography>=43,<47
+django-otp>=1.5,<2
+qrcode>=8,<9
 fpdf2>=2.8.2,<2.9
 pypdf>=5.1,<7
 Pillow>=10.4,<12

@@ -11,6 +11,9 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
+from security.audit import log_event
+from security.models import AuditEvent
+
 from .backup import BackupError, export_zip_bytes, import_zip_bytes
 from .roles import TREASURER, can_edit_books, require
 
@@ -59,6 +62,7 @@ def _read_upload(upload) -> bytes:
 @require_GET
 def backup_export(request):
     raw = export_zip_bytes()
+    log_event(request, action=AuditEvent.Action.BACKUP_EXPORT)
     stamp = timezone.localtime().strftime("%Y%m%d-%H%M")
     response = HttpResponse(raw, content_type="application/zip")
     response["Content-Disposition"] = f'attachment; filename="zenode-compta-{stamp}.zip"'
@@ -84,6 +88,12 @@ def backup_page(request):
                 )
             else:
                 user = pick_login_user(preferred)
+                log_event(
+                    request,
+                    action=AuditEvent.Action.BACKUP_IMPORT,
+                    actor=user,
+                    target=preferred or "",
+                )
                 if user:
                     login(request, user)
                     messages.success(

@@ -62,6 +62,7 @@
               {% if can_edit_books %}
               <li><a href="{% url 'admin_home' %}">Administration</a></li>
               {% endif %}
+            <li><a href="{% url 'security:account' %}">Sécurité</a></li>
             <li><a href="{% url 'password_change' %}">Mot de passe</a></li>
             <li>
               <form method="post" action="{% url 'logout' %}">

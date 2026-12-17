@@ -39,12 +39,26 @@ ALLOWED_HOSTS = env_list(
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 # Behind Cloudflare / reverse proxy (X-Forwarded-Proto: https).
-if os.environ.get("TRUST_PROXY", "0") == "1" or os.environ.get("SECURE_COOKIES", "0") == "1":
+TRUST_PROXY = os.environ.get("TRUST_PROXY", "0") == "1"
+SECURE_COOKIES = os.environ.get("SECURE_COOKIES", "0") == "1" or not DEBUG
+
+if TRUST_PROXY or SECURE_COOKIES:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-if os.environ.get("SECURE_COOKIES", "0") == "1":
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+
+if SECURE_COOKIES:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    _ssl_default = "1" if not DEBUG else "0"
+    SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", _ssl_default) == "1"
+    _hsts_default = "31536000" if not DEBUG else "0"
+    SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", _hsts_default))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -53,10 +67,14 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
     "treasury",
     "claims",
     "reports",
     "integrations",
+    "security",
 ]
 
 MIDDLEWARE = [
@@ -66,10 +84,15 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "treasury.setup.SetupRequiredMiddleware",
+    "security.middleware.SessionIdleMiddleware",
+    "security.middleware.Enforce2FAMiddleware",
 ]
+
+OTP_TOTP_ISSUER = "Zenode Compta"
 
 ROOT_URLCONF = "zenode.urls"
 

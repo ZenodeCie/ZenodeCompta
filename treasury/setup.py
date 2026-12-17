@@ -5,6 +5,8 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.models import Group, User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -103,8 +105,19 @@ class SetupForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        if cleaned.get("password1") != cleaned.get("password2"):
+        p1, p2 = cleaned.get("password1"), cleaned.get("password2")
+        if p1 != p2:
             self.add_error("password2", "Les mots de passe ne correspondent pas.")
+        elif p1:
+            user = User(
+                username=cleaned.get("username") or "",
+                first_name=cleaned.get("first_name") or "",
+                last_name=cleaned.get("last_name") or "",
+            )
+            try:
+                validate_password(p1, user=user)
+            except ValidationError as exc:
+                self.add_error("password1", exc)
         start, end = cleaned.get("fiscal_start"), cleaned.get("fiscal_end")
         if start and end and end <= start:
             self.add_error("fiscal_end", "La date de fin doit être postérieure au début.")

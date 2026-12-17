@@ -17,6 +17,8 @@ from django.utils.dateparse import parse_date, parse_datetime
 
 from claims.models import ClaimLine, ClaimPayment, ExpenseClaim
 from integrations.models import ImportedEvent, Integration
+from security.models import AuditEvent, LoginLockout, Require2FA, SecuritySettings
+from security.otp import user_has_2fa
 from treasury.models import (
     Account,
     Category,
@@ -27,6 +29,7 @@ from treasury.models import (
     Transaction,
     Transfer,
 )
+
 FORMAT_VERSION = 1
 EXPORT_FILENAME = "zenode-export.json"
 
@@ -87,10 +90,19 @@ def build_export_payload() -> dict:
                 "is_superuser": user.is_superuser,
                 "date_joined": user.date_joined,
                 "groups": list(user.groups.values_list("name", flat=True)),
+                "two_factor_enabled": user_has_2fa(user),
             }
         )
 
     org = Organization.get()
+    sec = SecuritySettings.get()
+    security_settings = {
+        "require_2fa": sec.require_2fa,
+        "max_failed_logins": sec.max_failed_logins,
+        "lockout_minutes": sec.lockout_minutes,
+        "session_idle_minutes": sec.session_idle_minutes,
+        "audit_retention_days": sec.audit_retention_days,
+    }
     integrations = []
     for item in Integration.objects.select_related("account", "category").order_by("id"):
         integrations.append(
@@ -118,6 +130,7 @@ def build_export_payload() -> dict:
         },
         "groups": list(Group.objects.order_by("name").values_list("name", flat=True)),
         "users": users,
+        "security_settings": security_settings,
         "fiscal_years": [
             {
                 "id": y.pk,
@@ -330,8 +343,12 @@ def _wipe():
     Account.objects.all().delete()
     FiscalYear.objects.all().delete()
     Organization.objects.all().delete()
+    AuditEvent.objects.all().delete()
+    LoginLockout.objects.all().delete()
+    SecuritySettings.objects.all().delete()
     User.objects.all().delete()
     # Keep role group names; memberships cleared with users
+    # Devices A2F (otp_*) sont liés aux users et disparaissent avec eux.
 
 
 @transaction.atomic
@@ -380,6 +397,25 @@ def import_payload(payload: dict, media_files: dict[str, bytes] | None = None):
         timezone.now() if org.is_configured else None
     )
     org.save()
+
+    sec_data = payload.get("security_settings") or {}
+    sec = SecuritySettings(pk=1)
+    sec.require_2fa = sec_data.get("require_2fa") or Require2FA.OFF
+    if "max_failed_logins" in sec_data:
+        sec.max_failed_logins = int(sec_data["max_failed_logins"])
+    else:
+        sec.max_failed_logins = 5
+    if "lockout_minutes" in sec_data:
+        sec.lockout_minutes = int(sec_data["lockout_minutes"])
+    else:
+        sec.lockout_minutes = 15
+    sec.session_idle_minutes = (
+        int(sec_data["session_idle_minutes"]) if "session_idle_minutes" in sec_data else 0
+    )
+    sec.audit_retention_days = (
+        int(sec_data["audit_retention_days"]) if "audit_retention_days" in sec_data else 365
+    )
+    sec.save()
 
     for row in payload.get("fiscal_years") or []:
         FiscalYear(
@@ -582,7 +618,11 @@ def import_zip_bytes(raw: bytes):
         with zipfile.ZipFile(BytesIO(raw)) as archive:
             names = archive.namelist()
             json_name = next(
-                (n for n in names if n.rstrip("/").endswith(EXPORT_FILENAME) or n.endswith(".json")),
+                (
+                    n
+                    for n in names
+                    if n.rstrip("/").endswith(EXPORT_FILENAME) or n.endswith(".json")
+                ),
                 None,
             )
             if not json_name:

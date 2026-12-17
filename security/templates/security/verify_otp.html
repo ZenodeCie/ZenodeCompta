@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Vérification A2F{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<article class="login-card">
+  <div class="login-brand">
+    <h1>Authentification</h1>
+    <p>Entrez le code de votre application ou un code de secours pour <strong>{{ username }}</strong>.</p>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.token.as_field_group }}
+    <button type="submit">Valider</button>
+    <p class="muted" style="margin-top:1rem"><a href="{% url 'login' %}">Retour à la connexion</a></p>
+  </form>
+</article>
+{% endblock %}

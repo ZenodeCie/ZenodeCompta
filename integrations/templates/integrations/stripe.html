@@ -68,6 +68,7 @@
         · dernière sync {{ integration.last_synced_at|date:"d/m/Y H:i" }}
         {% endif %}
       </p>
+      <p class="muted">Un rattrapage automatique tourne chaque heure (en plus du webhook et du bouton manuel).</p>
       <p><a href="{% url 'integrations:events' 'stripe' %}">Voir tous les imports</a></p>
     </div>
   </section>
