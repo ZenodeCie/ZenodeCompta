@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "administration/base_settings.html" %}
 
 {% block title %}{{ title }}{% endblock %}
 
@@ -6,8 +6,6 @@
 <div class="page-header">
   <div>
     <p class="page-kicker">
-      <a href="{% url 'admin_home' %}">Administration</a>
-      ·
       <a href="{% url 'admin_user_list' %}">Utilisateurs</a>
     </p>
     <h1>{{ title }}</h1>

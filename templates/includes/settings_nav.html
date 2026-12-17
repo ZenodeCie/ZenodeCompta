@@ -1,0 +1,32 @@
+<nav class="settings-nav" aria-label="Paramètres">
+  <p class="settings-nav-title">Paramètres</p>
+
+  <a href="{% url 'admin_home' %}" class="settings-nav-link{% if settings_nav == 'overview' %} is-active{% endif %}">
+    Vue d’ensemble
+  </a>
+
+  <div class="settings-nav-group">
+    <p class="settings-nav-label">Organisation</p>
+    <a href="{% url 'admin_organization' %}" class="settings-nav-link{% if settings_nav == 'organization' %} is-active{% endif %}"{% if settings_nav == 'organization' %} aria-current="page"{% endif %}>Association</a>
+    <a href="{% url 'admin_user_list' %}" class="settings-nav-link{% if settings_nav == 'users' %} is-active{% endif %}"{% if settings_nav == 'users' %} aria-current="page"{% endif %}>Utilisateurs</a>
+    <a href="{% url 'security:account' %}" class="settings-nav-link{% if settings_nav == 'security' %} is-active{% endif %}"{% if settings_nav == 'security' %} aria-current="page"{% endif %}>Sécurité</a>
+  </div>
+
+  <div class="settings-nav-group">
+    <p class="settings-nav-label">Comptabilité</p>
+    <a href="{% url 'category_list' %}" class="settings-nav-link{% if settings_nav == 'categories' %} is-active{% endif %}"{% if settings_nav == 'categories' %} aria-current="page"{% endif %}>Catégories</a>
+    <a href="{% url 'fiscalyear_list' %}" class="settings-nav-link{% if settings_nav == 'fiscalyears' %} is-active{% endif %}"{% if settings_nav == 'fiscalyears' %} aria-current="page"{% endif %}>Exercices</a>
+    <a href="{% url 'admin_accounts' %}" class="settings-nav-link{% if settings_nav == 'accounts' %} is-active{% endif %}"{% if settings_nav == 'accounts' %} aria-current="page"{% endif %}>Comptes</a>
+    <a href="{% url 'admin_recurring' %}" class="settings-nav-link{% if settings_nav == 'recurring' %} is-active{% endif %}"{% if settings_nav == 'recurring' %} aria-current="page"{% endif %}>Paiements réguliers</a>
+  </div>
+
+  <div class="settings-nav-group">
+    <p class="settings-nav-label">Connexions</p>
+    <a href="{% url 'integrations:list' %}" class="settings-nav-link{% if settings_nav == 'integrations' %} is-active{% endif %}"{% if settings_nav == 'integrations' %} aria-current="page"{% endif %}>Intégrations</a>
+  </div>
+
+  <div class="settings-nav-group">
+    <p class="settings-nav-label">Données</p>
+    <a href="{% url 'admin_backup' %}" class="settings-nav-link{% if settings_nav == 'backup' %} is-active{% endif %}"{% if settings_nav == 'backup' %} aria-current="page"{% endif %}>Sauvegarde</a>
+  </div>
+</nav>

@@ -2,301 +2,371 @@
 {% load money %}
 
 {% block title %}Statistiques{% endblock %}
+{% block body_class %}page-stats{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header page-header--stacked">
   <div>
     <p class="page-kicker">Rapports</p>
     <h1>Statistiques</h1>
+    {% if report %}
+    <p class="muted page-meta">
+      Du {{ fiscal_year.start_date|date:"d/m/Y" }} au {{ fiscal_year.end_date|date:"d/m/Y" }}
+      {% if fiscal_year.is_closed %}· exercice clôturé{% endif %}
+    </p>
+    {% endif %}
   </div>
-  {% if fiscal_year %}
-  <div class="actions">
-    {% include "reports/_export_actions.html" with current="stats" %}
-  </div>
-  {% endif %}
 </div>
+
+{% if fiscal_year %}
+{% include "reports/_reports_toolbar.html" with current="stats" %}
+{% endif %}
 
 {% if not report %}
 <p class="message">Aucun exercice défini.{% if can_edit_books %} <a href="{% url 'fiscalyear_create' %}">Créer un exercice</a>.{% endif %}</p>
 {% else %}
-<p class="muted" style="margin-top:-0.4rem">
-  Du {{ fiscal_year.start_date|date:"d/m/Y" }} au {{ fiscal_year.end_date|date:"d/m/Y" }}
-  {% if fiscal_year.is_closed %}· exercice clôturé{% endif %}
-</p>
+<nav class="stats-index" aria-label="Sections du rapport">
+  <a href="#stats-suivi">Suivi</a>
+  <a href="#stats-monthly">Mensuel</a>
+  <a href="#stats-categories">Catégories</a>
+  <a href="#stats-treasury">Trésorerie</a>
+  {% if report.claim_buckets or report.open_claims or report.recurring %}
+  <a href="#stats-annexes">Annexes</a>
+  {% endif %}
+</nav>
 
-<section class="cards">
-  <article class="stat-card">
-    <span class="label">Recettes</span>
-    <div class="figure income">{{ report.statement.total_income|money }}</div>
-  </article>
-  <article class="stat-card">
-    <span class="label">Dépenses</span>
-    <div class="figure expense">{{ report.statement.total_expenses|money }}</div>
-  </article>
-  <article class="stat-card">
-    <span class="label">{% if report.statement.result >= 0 %}Excédent{% else %}Déficit{% endif %}</span>
-    <div class="figure">{{ report.statement.result|money }}</div>
-  </article>
-  <article class="stat-card total">
-    <span class="label">Trésorerie au {{ fiscal_year.end_date|date:"d/m/Y" }}</span>
-    <div class="figure">{{ report.closing_treasury|money }}</div>
-    <p class="muted">Variation {{ report.treasury_variation|money }}</p>
-  </article>
+<section class="stats-block" id="stats-synthese" aria-labelledby="stats-synthese-title">
+  <h2 class="stats-block-title" id="stats-synthese-title">Synthèse de l'exercice</h2>
+  <section class="cards stats-kpis">
+    <article class="stat-card">
+      <span class="label">Recettes</span>
+      <div class="figure income">{{ report.statement.total_income|money }}</div>
+    </article>
+    <article class="stat-card">
+      <span class="label">Dépenses</span>
+      <div class="figure expense">{{ report.statement.total_expenses|money }}</div>
+    </article>
+    <article class="stat-card">
+      <span class="label">{% if report.statement.result >= 0 %}Excédent{% else %}Déficit{% endif %}</span>
+      <div class="figure {% if report.statement.result >= 0 %}income{% else %}expense{% endif %}">{{ report.statement.result|money }}</div>
+    </article>
+    <article class="stat-card total">
+      <span class="label">Trésorerie au {{ fiscal_year.end_date|date:"d/m/Y" }}</span>
+      <div class="figure">{{ report.closing_treasury|money }}</div>
+      <p class="muted">Variation sur l'exercice : {{ report.treasury_variation|money }}</p>
+    </article>
+  </section>
 </section>
 
-<div class="dash-grid">
+<section class="stats-block" id="stats-suivi" aria-labelledby="stats-suivi-title">
+  <h2 class="stats-block-title" id="stats-suivi-title">Suivi et comparaison</h2>
+  <div class="dash-grid">
+    <section class="panel">
+      <header><strong>Qualité du dossier</strong></header>
+      <div class="panel-body">
+        <div class="metric-row">
+          <span>Opérations enregistrées</span>
+          <span class="metric-value">{{ report.transaction_count }}</span>
+        </div>
+        <div class="metric-row metric-row--gauge">
+          <span>Avec justificatif</span>
+          {% if report.transaction_count %}
+          <div class="metric-gauge">
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar-fill" style="width: {% widthratio report.with_receipt_count report.transaction_count 100 %}%"></span>
+            </span>
+            <span class="metric-value">{{ report.receipt_rate|floatformat:1 }} %</span>
+          </div>
+          {% else %}
+          <span class="metric-value muted">—</span>
+          {% endif %}
+        </div>
+        <div class="metric-row metric-row--gauge">
+          <span>Pointées</span>
+          {% if report.transaction_count %}
+          <div class="metric-gauge">
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar-fill" style="width: {% widthratio report.reconciled_count report.transaction_count 100 %}%"></span>
+            </span>
+            <span class="metric-value">{{ report.reconciled_rate|floatformat:1 }} %</span>
+          </div>
+          {% else %}
+          <span class="metric-value muted">—</span>
+          {% endif %}
+        </div>
+        <div class="metric-row">
+          <span>Pièces jointes</span>
+          <span class="metric-value">{{ report.receipt_count }}</span>
+        </div>
+        {% if report.missing %}
+        <p class="stats-callout">
+          <a href="{% url 'missing_receipts' %}?exercice={{ fiscal_year.pk }}">
+            {{ report.missing|length }} opération{{ report.missing|length|pluralize }} sans justificatif
+          </a>
+        </p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <header>
+        <strong>Comparaison N / N−1</strong>
+        {% if report.previous %}<span class="muted header-hint">{{ report.previous.fiscal_year }}</span>{% endif %}
+      </header>
+      <div class="panel-body panel-body--flush">
+        {% if report.previous %}
+        <div class="table-shell table-shell--inset">
+          <table class="stats-compare">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col" class="amount">{{ report.previous.fiscal_year }}</th>
+                <th scope="col" class="amount">{{ fiscal_year }}</th>
+                <th scope="col" class="amount">Écart</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Recettes</th>
+                <td class="amount income">{{ report.previous.total_income|money }}</td>
+                <td class="amount income">{{ report.statement.total_income|money }}</td>
+                <td class="amount">{{ report.income_delta|money }}</td>
+              </tr>
+              <tr>
+                <th scope="row">Dépenses</th>
+                <td class="amount expense">{{ report.previous.total_expenses|money }}</td>
+                <td class="amount expense">{{ report.statement.total_expenses|money }}</td>
+                <td class="amount">{{ report.expense_delta|money }}</td>
+              </tr>
+              <tr>
+                <th scope="row">Résultat</th>
+                <td class="amount">{{ report.previous.result|money }}</td>
+                <td class="amount">{{ report.statement.result|money }}</td>
+                <td class="amount">{{ report.result_delta|money }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="empty panel-body-pad">Pas d'exercice qui se termine la veille de celui-ci.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="stats-block" id="stats-monthly" aria-labelledby="stats-monthly-title">
   <section class="panel">
-    <header><strong>Qualité du dossier</strong></header>
-    <div class="panel-body">
-      <div class="metric-row">
-        <span>Opérations</span>
-        <span>{{ report.transaction_count }}</span>
+    <header class="panel-header--split">
+      <strong id="stats-monthly-title">Évolution mensuelle</strong>
+      <p class="bar-legend panel-legend">
+        <span><i class="swatch income"></i>Recettes</span>
+        <span><i class="swatch expense"></i>Dépenses</span>
+      </p>
+    </header>
+    <div class="panel-body panel-body--flush">
+      <div class="table-shell table-shell--inset">
+        <table class="stats-monthly">
+          <thead>
+            <tr>
+              <th scope="col">Mois</th>
+              <th scope="col" class="amount">Recettes</th>
+              <th scope="col" class="amount">Dépenses</th>
+              <th scope="col" class="amount">Résultat</th>
+              <th scope="col">Volume</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for month in report.months %}
+            <tr>
+              <th scope="row">{{ month.label }}</th>
+              <td class="amount income">{{ month.income|money }}</td>
+              <td class="amount expense">{{ month.expenses|money }}</td>
+              <td class="amount {% if month.result >= 0 %}income{% else %}expense{% endif %}">{{ month.result|money }}</td>
+              <td class="volume-cell">
+                {% if report.month_peak %}
+                <div class="month-bars">
+                  <div class="bar-track" title="Recettes {{ month.income|money }}">
+                    <span class="bar-fill income" style="width: {% widthratio month.income report.month_peak 100 %}%"></span>
+                  </div>
+                  <div class="bar-track" title="Dépenses {{ month.expenses|money }}">
+                    <span class="bar-fill expense" style="width: {% widthratio month.expenses report.month_peak 100 %}%"></span>
+                  </div>
+                </div>
+                {% else %}
+                <span class="muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      <div class="metric-row">
-        <span>Avec justificatif</span>
-        <span>
-          {% if report.transaction_count %}{{ report.receipt_rate|floatformat:1 }} %{% else %}—{% endif %}
-        </span>
+    </div>
+  </section>
+</section>
+
+<section class="stats-block" id="stats-categories" aria-labelledby="stats-categories-title">
+  <h2 class="stats-block-title" id="stats-categories-title">Répartition par catégorie</h2>
+  <div class="dash-grid">
+    <section class="panel">
+      <header><strong>Recettes</strong></header>
+      <div class="panel-body panel-body--tight">
+        <ul class="share-list">
+          {% for row in report.income_shares %}
+          <li>
+            <span class="share-name">{{ row.name }}</span>
+            <span class="bar-track" title="{{ row.share|floatformat:1 }} %">
+              {% if report.statement.total_income %}
+              <span class="bar-fill income" style="width: {% widthratio row.amount report.statement.total_income 100 %}%"></span>
+              {% endif %}
+            </span>
+            <span class="share-amount income">{{ row.amount|money }}</span>
+            <span class="share-pct">{{ row.share|floatformat:1 }} %</span>
+          </li>
+          {% empty %}
+          <li class="share-empty muted">Aucune recette sur cet exercice.</li>
+          {% endfor %}
+        </ul>
       </div>
-      <div class="metric-row">
-        <span>Pointées</span>
-        <span>
-          {% if report.transaction_count %}{{ report.reconciled_rate|floatformat:1 }} %{% else %}—{% endif %}
-        </span>
+    </section>
+    <section class="panel">
+      <header><strong>Dépenses</strong></header>
+      <div class="panel-body panel-body--tight">
+        <ul class="share-list">
+          {% for row in report.expense_shares %}
+          <li>
+            <span class="share-name">{{ row.name }}</span>
+            <span class="bar-track" title="{{ row.share|floatformat:1 }} %">
+              {% if report.statement.total_expenses %}
+              <span class="bar-fill expense" style="width: {% widthratio row.amount report.statement.total_expenses 100 %}%"></span>
+              {% endif %}
+            </span>
+            <span class="share-amount expense">{{ row.amount|money }}</span>
+            <span class="share-pct">{{ row.share|floatformat:1 }} %</span>
+          </li>
+          {% empty %}
+          <li class="share-empty muted">Aucune dépense sur cet exercice.</li>
+          {% endfor %}
+        </ul>
       </div>
-      <div class="metric-row">
-        <span>Pièces jointes</span>
-        <span>{{ report.receipt_count }}</span>
+    </section>
+  </div>
+</section>
+
+<section class="stats-block" id="stats-treasury" aria-labelledby="stats-treasury-title">
+  <h2 class="stats-block-title" id="stats-treasury-title">Situation de trésorerie</h2>
+  <p class="stats-lead muted">Les virements internes déplacent l'argent d'un compte à l'autre. Ils ne modifient pas le résultat de l'exercice.</p>
+  <div class="table-shell">
+    <table class="stats-treasury">
+      <thead>
+        <tr>
+          <th scope="col">Compte</th>
+          <th scope="col" class="amount">Ouverture</th>
+          <th scope="col" class="amount">Recettes</th>
+          <th scope="col" class="amount">Dépenses</th>
+          <th scope="col" class="amount">Virements</th>
+          <th scope="col" class="amount">Clôture</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in report.accounts %}
+        <tr>
+          <th scope="row"><a href="{{ row.account.get_absolute_url }}">{{ row.account }}</a></th>
+          <td class="amount">{{ row.opening|money }}</td>
+          <td class="amount income">{{ row.income|money }}</td>
+          <td class="amount expense">{{ row.expenses|money }}</td>
+          <td class="amount">{{ row.net_transfers|money }}</td>
+          <td class="amount">{{ row.closing|money }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="muted">Aucun compte ouvert sur cet exercice.</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if report.accounts %}
+      <tfoot>
+        <tr>
+          <th scope="row">Total</th>
+          <td class="amount">{{ report.opening_treasury|money }}</td>
+          <td class="amount income">{{ report.treasury_income|money }}</td>
+          <td class="amount expense">{{ report.treasury_expenses|money }}</td>
+          <td class="amount">{{ report.treasury_transfers|money }}</td>
+          <td class="amount">{{ report.closing_treasury|money }}</td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</section>
+
+<section class="stats-block stats-block--annexes" id="stats-annexes" aria-labelledby="stats-annexes-title">
+  <h2 class="stats-block-title" id="stats-annexes-title">Notes de frais et échéances</h2>
+
+  <section class="panel stats-subpanel">
+    <header><strong>Notes de frais réglées</strong></header>
+    <div class="panel-body panel-body--flush">
+      {% if report.claim_buckets %}
+      <div class="table-shell table-shell--inset">
+        <table>
+          <thead>
+            <tr><th scope="col">Statut</th><th scope="col" class="amount">Nombre</th><th scope="col" class="amount">Montant</th></tr>
+          </thead>
+          <tbody>
+            {% for bucket in report.claim_buckets %}
+            <tr>
+              <th scope="row">{{ bucket.label }}</th>
+              <td class="amount">{{ bucket.count }}</td>
+              <td class="amount">{{ bucket.amount|money }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      {% if report.missing %}
-      <p style="margin: 1rem 0 0">
-        <a href="{% url 'missing_receipts' %}?exercice={{ fiscal_year.pk }}">
-          {{ report.missing|length }} opération{{ report.missing|length|pluralize }} sans justificatif
-        </a>
+      {% else %}
+      <p class="empty panel-body-pad">Aucune note réglée sur cet exercice.</p>
+      {% endif %}
+      {% if report.open_claims %}
+      <p class="stats-callout muted panel-body-pad">
+        {{ report.open_claims|length }} note{{ report.open_claims|length|pluralize }} encore ouverte{{ report.open_claims|length|pluralize }} · {{ report.open_claims_amount|money }}.
       </p>
       {% endif %}
     </div>
   </section>
 
-  <section class="panel">
+  {% if report.recurring %}
+  <section class="panel stats-subpanel">
     <header>
-      <strong>Comparaison</strong>
-      {% if report.previous %}<span class="muted">{{ report.previous.fiscal_year }}</span>{% endif %}
+      <strong>Paiements réguliers actifs</strong>
+      <span class="muted header-hint">Échéances en cours · pas un budget</span>
     </header>
-    <div class="panel-body">
-      {% if report.previous %}
-      <table>
-        <thead>
-          <tr>
-            <th></th>
-            <th class="amount">{{ report.previous.fiscal_year }}</th>
-            <th class="amount">{{ fiscal_year }}</th>
-            <th class="amount">Écart</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Recettes</td>
-            <td class="amount">{{ report.previous.total_income|money }}</td>
-            <td class="amount">{{ report.statement.total_income|money }}</td>
-            <td class="amount">{{ report.income_delta|money }}</td>
-          </tr>
-          <tr>
-            <td>Dépenses</td>
-            <td class="amount">{{ report.previous.total_expenses|money }}</td>
-            <td class="amount">{{ report.statement.total_expenses|money }}</td>
-            <td class="amount">{{ report.expense_delta|money }}</td>
-          </tr>
-          <tr>
-            <td>Résultat</td>
-            <td class="amount">{{ report.previous.result|money }}</td>
-            <td class="amount">{{ report.statement.result|money }}</td>
-            <td class="amount">{{ report.result_delta|money }}</td>
-          </tr>
-        </tbody>
-      </table>
-      {% else %}
-      <p class="empty">Pas d'exercice qui se termine la veille de celui-ci.</p>
-      {% endif %}
+    <div class="panel-body panel-body--flush">
+      <div class="table-shell table-shell--inset">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Libellé</th>
+              <th scope="col">Compte</th>
+              <th scope="col">Fréquence</th>
+              <th scope="col">Prochaine</th>
+              <th scope="col" class="amount">Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for payment in report.recurring %}
+            <tr>
+              <th scope="row">{{ payment.label }}</th>
+              <td>{{ payment.account }}</td>
+              <td>{{ payment.get_frequency_display }}</td>
+              <td>{{ payment.next_date|date:"d/m/Y" }}</td>
+              <td class="amount expense">{{ payment.amount|money }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
-</div>
-
-<div class="section-title"><h2>Évolution mensuelle</h2></div>
-<p class="bar-legend">
-  <span><i class="swatch income"></i>Recettes</span>
-  <span><i class="swatch expense"></i>Dépenses</span>
-</p>
-<div class="table-shell">
-  <table>
-    <thead>
-      <tr>
-        <th>Mois</th>
-        <th class="amount">Recettes</th>
-        <th class="amount">Dépenses</th>
-        <th class="amount">Résultat</th>
-        <th>Volume</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for month in report.months %}
-      <tr>
-        <td>{{ month.label }}</td>
-        <td class="amount income">{{ month.income|money }}</td>
-        <td class="amount expense">{{ month.expenses|money }}</td>
-        <td class="amount">{{ month.result|money }}</td>
-        <td class="volume-cell">
-          <div class="month-bars">
-            <div class="bar-track" title="Recettes {{ month.income|money }}">
-              <div class="bar-fill income" style="width: {% widthratio month.income report.month_peak 100 %}%"></div>
-            </div>
-            <div class="bar-track" title="Dépenses {{ month.expenses|money }}">
-              <div class="bar-fill expense" style="width: {% widthratio month.expenses report.month_peak 100 %}%"></div>
-            </div>
-          </div>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
-
-<div class="dash-grid">
-  <section class="panel">
-    <header><strong>Recettes par catégorie</strong></header>
-    <div class="panel-body" style="padding-top:0.4rem">
-      <ul class="share-list">
-        {% for row in report.income_shares %}
-        <li>
-          <span class="share-name">{{ row.name }}</span>
-          <span class="bar-track" title="{{ row.share|floatformat:1 }} %">
-            <span class="bar-fill income" style="width: {% widthratio row.amount report.statement.total_income 100 %}%"></span>
-          </span>
-          <span class="share-amount">{{ row.amount|money }}</span>
-          <span class="share-pct">{{ row.share|floatformat:1 }} %</span>
-        </li>
-        {% empty %}
-        <li class="muted">Aucune recette.</li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
-  <section class="panel">
-    <header><strong>Dépenses par catégorie</strong></header>
-    <div class="panel-body" style="padding-top:0.4rem">
-      <ul class="share-list">
-        {% for row in report.expense_shares %}
-        <li>
-          <span class="share-name">{{ row.name }}</span>
-          <span class="bar-track" title="{{ row.share|floatformat:1 }} %">
-            <span class="bar-fill expense" style="width: {% widthratio row.amount report.statement.total_expenses 100 %}%"></span>
-          </span>
-          <span class="share-amount">{{ row.amount|money }}</span>
-          <span class="share-pct">{{ row.share|floatformat:1 }} %</span>
-        </li>
-        {% empty %}
-        <li class="muted">Aucune dépense.</li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
-</div>
-
-<div class="section-title"><h2>Situation de trésorerie</h2></div>
-<p class="muted">Les virements internes déplacent l'argent d'un compte à l'autre. Ils ne changent pas le résultat.</p>
-<div class="table-shell">
-  <table>
-    <thead>
-      <tr>
-        <th>Compte</th>
-        <th class="amount">Ouverture</th>
-        <th class="amount">Recettes</th>
-        <th class="amount">Dépenses</th>
-        <th class="amount">Virements</th>
-        <th class="amount">Clôture</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for row in report.accounts %}
-      <tr>
-        <td><a href="{{ row.account.get_absolute_url }}">{{ row.account }}</a></td>
-        <td class="amount">{{ row.opening|money }}</td>
-        <td class="amount income">{{ row.income|money }}</td>
-        <td class="amount expense">{{ row.expenses|money }}</td>
-        <td class="amount">{{ row.net_transfers|money }}</td>
-        <td class="amount">{{ row.closing|money }}</td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="6" class="muted">Aucun compte ouvert sur cet exercice.</td></tr>
-      {% endfor %}
-    </tbody>
-    {% if report.accounts %}
-    <tfoot>
-      <tr>
-        <th>Total</th>
-        <th class="amount">{{ report.opening_treasury|money }}</th>
-        <th class="amount income">{{ report.treasury_income|money }}</th>
-        <th class="amount expense">{{ report.treasury_expenses|money }}</th>
-        <th class="amount">{{ report.treasury_transfers|money }}</th>
-        <th class="amount">{{ report.closing_treasury|money }}</th>
-      </tr>
-    </tfoot>
-    {% endif %}
-  </table>
-</div>
-
-<div class="section-title"><h2>Notes de frais</h2></div>
-{% if report.claim_buckets %}
-<div class="table-shell">
-  <table>
-    <thead>
-      <tr><th>Statut</th><th class="amount">Nombre</th><th class="amount">Montant</th></tr>
-    </thead>
-    <tbody>
-      {% for bucket in report.claim_buckets %}
-      <tr>
-        <td>{{ bucket.label }}</td>
-        <td class="amount">{{ bucket.count }}</td>
-        <td class="amount">{{ bucket.amount|money }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
-{% else %}
-<p class="empty">Aucune note réglée sur cet exercice.</p>
-{% endif %}
-{% if report.open_claims %}
-<p class="muted">{{ report.open_claims|length }} note{{ report.open_claims|length|pluralize }} encore ouverte{{ report.open_claims|length|pluralize }} · {{ report.open_claims_amount|money }}.</p>
-{% endif %}
-
-{% if report.recurring %}
-<div class="section-title"><h2>Paiements réguliers actifs</h2></div>
-<p class="muted">Échéances encore en cours. Ce n'est pas un budget.</p>
-<div class="table-shell">
-  <table>
-    <thead>
-      <tr>
-        <th>Libellé</th>
-        <th>Compte</th>
-        <th>Fréquence</th>
-        <th>Prochaine</th>
-        <th class="amount">Montant</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for payment in report.recurring %}
-      <tr>
-        <td>{{ payment.label }}</td>
-        <td>{{ payment.account }}</td>
-        <td>{{ payment.get_frequency_display }}</td>
-        <td>{{ payment.next_date|date:"d/m/Y" }}</td>
-        <td class="amount">{{ payment.amount|money }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
-{% endif %}
+  {% endif %}
+</section>
 {% endif %}
 {% endblock %}

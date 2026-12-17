@@ -1,0 +1,17 @@
+<div class="reports-toolbar">
+  {% include "treasury/_fiscal_year_select.html" %}
+  <nav class="chip-row reports-tabs" aria-label="Type de rapport">
+    <a href="{% url 'income_statement' %}?exercice={{ fiscal_year.pk }}" role="button" class="{% if current != 'result' %}secondary outline{% endif %}"{% if current == 'result' %} aria-current="page"{% endif %}>Résultat</a>
+    <a href="{% url 'stats' %}?exercice={{ fiscal_year.pk }}" role="button" class="{% if current != 'stats' %}secondary outline{% endif %}"{% if current == 'stats' %} aria-current="page"{% endif %}>Statistiques</a>
+  </nav>
+  <details class="export-menu">
+    <summary class="secondary outline" role="button">Exports et suites</summary>
+    <ul>
+      <li><a href="{% url 'fiscal_report_pdf' %}?exercice={{ fiscal_year.pk }}">Rapport PDF</a></li>
+      <li><a href="{% url 'fiscal_report_pdf' %}?exercice={{ fiscal_year.pk }}&pieces=0">PDF sans pièces</a></li>
+      <li><a href="{% url 'income_statement_csv' %}?exercice={{ fiscal_year.pk }}">Compte de résultat (CSV)</a></li>
+      <li><a href="{% url 'transactions_csv' %}?fiscal_year={{ fiscal_year.pk }}">Opérations (CSV)</a></li>
+      <li><a href="{% url 'missing_receipts' %}?exercice={{ fiscal_year.pk }}">Sans justificatif</a></li>
+    </ul>
+  </details>
+</div>

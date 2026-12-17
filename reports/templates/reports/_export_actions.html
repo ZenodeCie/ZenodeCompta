@@ -1,8 +1,1 @@
-{% include "treasury/_fiscal_year_select.html" %}
-<a href="{% url 'income_statement' %}?exercice={{ fiscal_year.pk }}" role="button" class="{% if current != 'result' %}secondary outline{% endif %}">Résultat</a>
-<a href="{% url 'stats' %}?exercice={{ fiscal_year.pk }}" role="button" class="{% if current != 'stats' %}secondary outline{% endif %}">Statistiques</a>
-<a href="{% url 'fiscal_report_pdf' %}?exercice={{ fiscal_year.pk }}" role="button" class="secondary outline">Rapport PDF</a>
-<a href="{% url 'fiscal_report_pdf' %}?exercice={{ fiscal_year.pk }}&pieces=0" role="button" class="secondary outline">PDF sans pièces</a>
-<a href="{% url 'income_statement_csv' %}?exercice={{ fiscal_year.pk }}" role="button" class="secondary outline">CSV</a>
-<a href="{% url 'transactions_csv' %}?fiscal_year={{ fiscal_year.pk }}" role="button" class="secondary outline">Opérations CSV</a>
-<a href="{% url 'missing_receipts' %}?exercice={{ fiscal_year.pk }}" role="button" class="secondary outline">Sans justificatif</a>
+{% include "reports/_reports_toolbar.html" %}

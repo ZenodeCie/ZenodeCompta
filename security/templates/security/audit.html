@@ -1,11 +1,11 @@
-{% extends "base.html" %}
+{% extends "administration/base_settings.html" %}
 
 {% block title %}Journal d'audit{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <p class="page-kicker">Sécurité</p>
+    <p class="page-kicker"><a href="{% url 'security:account' %}">Sécurité</a></p>
     <h1>Journal d'audit</h1>
   </div>
   <div class="actions">

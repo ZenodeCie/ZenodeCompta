@@ -1,11 +1,13 @@
-{% extends "base.html" %}
+{% extends in_settings|yesno:"administration/base_settings.html,base.html" %}
 
 {% block title %}Sécurité{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <p class="page-kicker">{% if is_admin %}Administration{% else %}Compte{% endif %}</p>
+    {% if not in_settings %}
+    <p class="page-kicker">Compte</p>
+    {% endif %}
     <h1>Sécurité</h1>
   </div>
   {% if is_admin %}

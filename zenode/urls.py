@@ -36,6 +36,12 @@ urlpatterns = [
         backup_views.backup_export,
         name="admin_backup_export",
     ),
+    path("administration/comptes/", office.admin_accounts, name="admin_accounts"),
+    path(
+        "administration/paiements-reguliers/",
+        office.admin_recurring,
+        name="admin_recurring",
+    ),
 
     # Django admin technique conservé hors menu (dépannage avancé).
     path("_django/", admin.site.urls),

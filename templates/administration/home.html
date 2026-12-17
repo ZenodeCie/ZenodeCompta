@@ -1,68 +1,98 @@
-{% extends "base.html" %}
+{% extends "administration/base_settings.html" %}
 
 {% block title %}Administration{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <div>
-    <p class="page-kicker">Paramètres</p>
-    <h1>Administration</h1>
+<div class="settings-page-header">
+  <h1>Administration</h1>
+  <p class="muted">Choisissez une section dans le menu, ou ci-dessous.</p>
+</div>
+
+<section class="settings-section">
+  <header class="settings-section-header">Organisation</header>
+  <div class="settings-rows">
+    <a class="settings-row" href="{% url 'admin_organization' %}">
+      <span class="settings-row-body">
+        <strong>Association</strong>
+        <span>Nom affiché dans l’application</span>
+      </span>
+      <span class="settings-row-value">{{ organization.name|default:"Sans nom" }}</span>
+      <span class="settings-row-chevron" aria-hidden="true"></span>
+    </a>
+    <a class="settings-row" href="{% url 'admin_user_list' %}">
+      <span class="settings-row-body">
+        <strong>Utilisateurs</strong>
+        <span>{{ user_count }} compte{{ user_count|pluralize }} · {{ active_count }} actif{{ active_count|pluralize }}</span>
+      </span>
+      <span class="settings-row-chevron" aria-hidden="true"></span>
+    </a>
+    <a class="settings-row" href="{% url 'security:account' %}">
+      <span class="settings-row-body">
+        <strong>Sécurité</strong>
+        <span>A2F, politiques et journal d’audit</span>
+      </span>
+      <span class="settings-row-chevron" aria-hidden="true"></span>
+    </a>
   </div>
-</div>
+</section>
 
-<div class="admin-grid">
-  <a class="admin-tile" href="{% url 'admin_organization' %}">
-    <span class="admin-tile-label">Association</span>
-    <strong>{{ organization.name|default:"Sans nom" }}</strong>
-    <span class="muted">Nom affiché dans l'application</span>
-  </a>
+<section class="settings-section">
+  <header class="settings-section-header">Comptabilité</header>
+  <div class="settings-rows">
+    <a class="settings-row" href="{% url 'category_list' %}">
+      <span class="settings-row-body">
+        <strong>Catégories</strong>
+        <span>Plan comptable recettes et dépenses</span>
+      </span>
+      <span class="settings-row-chevron" aria-hidden="true"></span>
+    </a>
+    <a class="settings-row" href="{% url 'fiscalyear_list' %}">
+      <span class="settings-row-body">
+        <strong>Exercices</strong>
+        <span>Ouverture et clôture des périodes</span>
+      </span>
+      <span class="settings-row-chevron" aria-hidden="true"></span>
+    </a>
+    <a class="settings-row" href="{% url 'admin_accounts' %}">
+      <span class="settings-row-body">
+        <strong>Comptes</strong>
+        <span>Banque, caisse et trésorerie</span>
+      </span>
+      <span class="settings-row-chevron" aria-hidden="true"></span>
+    </a>
+    <a class="settings-row" href="{% url 'admin_recurring' %}">
+      <span class="settings-row-body">
+        <strong>Paiements réguliers</strong>
+        <span>Loyers, abonnements, échéances</span>
+      </span>
+      <span class="settings-row-chevron" aria-hidden="true"></span>
+    </a>
+  </div>
+</section>
 
-  <a class="admin-tile" href="{% url 'admin_user_list' %}">
-    <span class="admin-tile-label">Utilisateurs</span>
-    <strong>{{ active_count }} actif{{ active_count|pluralize }}</strong>
-    <span class="muted">{{ user_count }} compte{{ user_count|pluralize }} au total</span>
-  </a>
+<section class="settings-section">
+  <header class="settings-section-header">Connexions</header>
+  <div class="settings-rows">
+    <a class="settings-row" href="{% url 'integrations:list' %}">
+      <span class="settings-row-body">
+        <strong>Intégrations</strong>
+        <span>Stripe et imports externes</span>
+      </span>
+      <span class="settings-row-chevron" aria-hidden="true"></span>
+    </a>
+  </div>
+</section>
 
-  <a class="admin-tile" href="{% url 'security:account' %}">
-    <span class="admin-tile-label">Sécurité</span>
-    <strong>A2F &amp; audit</strong>
-    <span class="muted">Politiques, verrouillage, journal</span>
-  </a>
-
-  <a class="admin-tile" href="{% url 'category_list' %}">
-    <span class="admin-tile-label">Catégories</span>
-    <strong>Recettes &amp; dépenses</strong>
-    <span class="muted">Plan comptable simplifié</span>
-  </a>
-
-  <a class="admin-tile" href="{% url 'fiscalyear_list' %}">
-    <span class="admin-tile-label">Exercices</span>
-    <strong>Périodes comptables</strong>
-    <span class="muted">Ouverture et clôture</span>
-  </a>
-
-  <a class="admin-tile" href="{% url 'integrations:list' %}">
-    <span class="admin-tile-label">Intégrations</span>
-    <strong>Stripe &amp; imports</strong>
-    <span class="muted">Connexions externes</span>
-  </a>
-
-  <a class="admin-tile" href="{% url 'account_list' %}">
-    <span class="admin-tile-label">Comptes</span>
-    <strong>Banque &amp; caisse</strong>
-    <span class="muted">Comptes de trésorerie</span>
-  </a>
-
-  <a class="admin-tile" href="{% url 'recurring_list' %}">
-    <span class="admin-tile-label">Paiements réguliers</span>
-    <strong>Loyers, abonnements…</strong>
-    <span class="muted">Échéances automatiques</span>
-  </a>
-
-  <a class="admin-tile" href="{% url 'admin_backup' %}">
-    <span class="admin-tile-label">Sauvegarde</span>
-    <strong>Export &amp; import</strong>
-    <span class="muted">Configuration et données complètes</span>
-  </a>
-</div>
+<section class="settings-section">
+  <header class="settings-section-header">Données</header>
+  <div class="settings-rows">
+    <a class="settings-row" href="{% url 'admin_backup' %}">
+      <span class="settings-row-body">
+        <strong>Sauvegarde</strong>
+        <span>Export et restauration complète</span>
+      </span>
+      <span class="settings-row-chevron" aria-hidden="true"></span>
+    </a>
+  </div>
+</section>
 {% endblock %}

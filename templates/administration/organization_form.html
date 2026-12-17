@@ -1,11 +1,10 @@
-{% extends "base.html" %}
+{% extends "administration/base_settings.html" %}
 
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <p class="page-kicker"><a href="{% url 'admin_home' %}">Administration</a></p>
     <h1>{{ title }}</h1>
   </div>
 </div>
@@ -18,7 +17,7 @@
   {% endfor %}
   <div class="actions">
     <button type="submit">Enregistrer</button>
-    <a href="{% url 'admin_home' %}" role="button" class="secondary outline">Retour</a>
+    <a href="{% url 'admin_home' %}" role="button" class="secondary outline">Annuler</a>
   </div>
 </form>
 {% endblock %}

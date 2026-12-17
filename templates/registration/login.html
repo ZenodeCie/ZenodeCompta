@@ -11,10 +11,10 @@
       <img class="login-mark" src="{% static 'img/logo-mark.png' %}" alt="">
       <div class="login-wordmark">
         <span>Zenode</span>
-        <span>Compta</span>
+        <span>Compta{% if is_beta %} · Bêta{% endif %}</span>
       </div>
     </div>
-    <p>Votre outil de comptabilité associative open source</p>
+    <p>{% if is_beta %}Instance de préproduction.{% else %}Votre outil de comptabilité associative open source{% endif %}</p>
   </div>
   {% if idle_message %}
   <p class="muted">{{ idle_message }}</p>

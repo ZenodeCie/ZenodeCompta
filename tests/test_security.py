@@ -124,6 +124,7 @@ def test_totp_enroll_and_login_challenge(client, member):
     response = client.post(reverse("security:account"), {"action": "start"})
     assert response.status_code == 302
     device = TOTPDevice.objects.get(user=member, confirmed=False)
+    assert device.tolerance >= 3
     token = _totp_now(device)
     response = client.post(
         reverse("security:account"),
@@ -141,6 +142,33 @@ def test_totp_enroll_and_login_challenge(client, member):
     )
     assert response.status_code == 302
     assert response.url == reverse("security:verify_otp")
+
+    device.refresh_from_db()
+    # Le code d'enrôlement a déjà consommé la fenêtre courante (anti-rejeu).
+    device.last_t = max(device.last_t - 2, -1)
+    device.throttling_failure_count = 0
+    device.save(update_fields=["last_t", "throttling_failure_count"])
+    code = _totp_now(device)
+    response = client.post(reverse("security:verify_otp"), {"token": code})
+    assert response.status_code == 302
+    assert "_auth_user_id" in client.session
+
+
+
+def test_otp_accepts_nearby_window(member):
+    from security.otp import DEFAULT_TOTP_TOLERANCE, verify_user_token
+
+    device = TOTPDevice.objects.create(
+        user=member, name="default", confirmed=True, tolerance=DEFAULT_TOTP_TOLERANCE
+    )
+    from django_otp.oath import TOTP
+    import time
+
+    totp = TOTP(device.bin_key, device.step, device.t0, device.digits, device.drift)
+    totp.time = time.time() - device.step * 2  # 2 fenêtres dans le passé
+    old_code = f"{totp.token():0{device.digits}d}"
+    assert verify_user_token(member, old_code)
+
 
 
 def test_sync_stripe_command_noop_when_not_ready(db):

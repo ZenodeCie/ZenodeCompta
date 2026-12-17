@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+import django
+
 
 def env_list(name, default=""):
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
@@ -99,7 +101,11 @@ ROOT_URLCONF = "zenode.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+        "DIRS": [
+            BASE_DIR / "templates",
+            # Requis avec TemplatesSetting pour garder les widgets Django.
+            Path(django.__path__[0]) / "forms" / "templates",
+        ],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -107,10 +113,14 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "treasury.context_processors.roles",
+                "treasury.context_processors.settings_shell",
             ],
         },
     },
 ]
+
+# Override projet des templates de champs (cases à cocher alignées, etc.).
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
 WSGI_APPLICATION = "zenode.wsgi.application"
 

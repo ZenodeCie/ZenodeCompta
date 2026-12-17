@@ -4,25 +4,26 @@
 {% block title %}Compte de résultat{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header page-header--stacked">
   <div>
     <p class="page-kicker">Rapports</p>
     <h1>Compte de résultat</h1>
+    {% if statement %}
+    <p class="muted page-meta">
+      Du {{ fiscal_year.start_date|date:"d/m/Y" }} au {{ fiscal_year.end_date|date:"d/m/Y" }}
+      {% if fiscal_year.is_closed %}· exercice clôturé{% endif %}
+    </p>
+    {% endif %}
   </div>
-  {% if fiscal_year %}
-  <div class="actions">
-    {% include "reports/_export_actions.html" with current="result" %}
-  </div>
-  {% endif %}
 </div>
+
+{% if fiscal_year %}
+{% include "reports/_reports_toolbar.html" with current="result" %}
+{% endif %}
 
 {% if not statement %}
 <p class="message">Aucun exercice défini.{% if can_edit_books %} <a href="{% url 'fiscalyear_create' %}">Créer un exercice</a>.{% endif %}</p>
 {% else %}
-<p class="muted" style="margin-top:-0.4rem">
-  Du {{ fiscal_year.start_date|date:"d/m/Y" }} au {{ fiscal_year.end_date|date:"d/m/Y" }}
-  {% if fiscal_year.is_closed %}· exercice clôturé{% endif %}
-</p>
 
 <div class="dash-grid">
   <section class="panel">

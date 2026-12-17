@@ -19,8 +19,10 @@ from .otp import (
     confirm_totp,
     disable_2fa,
     get_or_create_pending_totp,
+    otp_retry_message,
     policy_requires_2fa,
     regenerate_static_tokens,
+    reset_otp_throttles,
     totp_qr_data_uri,
     user_has_2fa,
     verify_user_token,
@@ -104,7 +106,10 @@ def verify_otp(request):
         if is_locked(user.get_username()):
             messages.error(request, "Compte temporairement verrouillé.")
             return redirect("login")
-        if verify_user_token(user, form.cleaned_data["token"]):
+        retry_msg = otp_retry_message(user)
+        if retry_msg:
+            form.add_error("token", retry_msg)
+        elif verify_user_token(user, form.cleaned_data["token"]):
             backend = request.session.get(PARTIAL_AUTH_BACKEND) or (
                 "django.contrib.auth.backends.ModelBackend"
             )
@@ -112,6 +117,7 @@ def verify_otp(request):
             request.session.pop(PARTIAL_AUTH_USER, None)
             request.session.pop(PARTIAL_AUTH_BACKEND, None)
             clear_failures(user.get_username())
+            reset_otp_throttles(user)
             login(request, user, backend=backend)
             log_event(
                 request,
@@ -121,8 +127,12 @@ def verify_otp(request):
                 detail="A2F",
             )
             return redirect(_safe_next(request, next_url))
-        record_failure(request, user.get_username())
-        form.add_error("token", "Code invalide.")
+        else:
+            record_failure(request, user.get_username())
+            form.add_error(
+                "token",
+                "Code invalide. Vérifiez l’heure du téléphone, ou utilisez un code de secours.",
+            )
 
     return render(
         request,

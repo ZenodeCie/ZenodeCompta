@@ -18,7 +18,7 @@
 <p class="message">Cette opération appartient à un exercice clôturé, elle n'est plus modifiable.</p>
 {% endif %}
 
-<table>
+<table class="detail-table">
   <tbody>
     <tr><th>Date</th><td>{{ transaction.date|date:"d/m/Y" }}</td></tr>
     <tr><th>Sens</th><td>{{ transaction.get_kind_display }}</td></tr>

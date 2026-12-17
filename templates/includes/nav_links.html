@@ -1,0 +1,13 @@
+{% if can_view_books %}
+<li><a href="{% url 'dashboard' %}">Tableau de bord</a></li>
+<li><a href="{% url 'transaction_list' %}">Opérations</a></li>
+<li><a href="{% url 'account_list' %}">Comptes</a></li>
+<li><a href="{% url 'transfer_list' %}">Virements</a></li>
+{% if can_edit_books %}
+<li><a href="{% url 'recurring_list' %}">Paiements réguliers</a></li>
+{% endif %}
+{% endif %}
+<li><a href="{% url 'claims:list' %}">Notes de frais</a></li>
+{% if can_view_books %}
+<li><a href="{% url 'income_statement' %}">Rapports</a></li>
+{% endif %}

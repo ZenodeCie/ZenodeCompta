@@ -1,6 +1,6 @@
 [project]
 name = "zenode-compta"
-version = "0.1.0"
+version = "1.0.0"
 description = "Comptabilité simple et auto-hébergeable pour les associations"
 readme = "README.md"
 license = { file = "LICENSE" }

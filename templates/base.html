@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <title>{% block title %}{% endblock %} · Zenode Compta</title>
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="{% static 'vendor/pico.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/settings-nav.js' %}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   {% if user.is_authenticated %}
@@ -25,28 +26,30 @@
       <a href="{% url 'dashboard' %}" class="brand">
           <img class="brand-mark" src="{% static 'img/logo-mark.png' %}" alt="">
           <span class="brand-text">
-            {% if organization and organization.name %}{{ organization.name }}{% else %}Zenode{% endif %}
-            <small>Compta</small>
+            <span class="brand-name">{% if organization and organization.name %}{{ organization.name }}{% else %}Zenode{% endif %}</span>
+            <small>Compta{% if is_beta %} · Bêta{% endif %}</small>
           </span>
       </a>
 
-      <ul class="nav-links">
-        {% if can_view_books %}
-        <li><a href="{% url 'dashboard' %}">Tableau de bord</a></li>
-        <li><a href="{% url 'transaction_list' %}">Opérations</a></li>
-        <li><a href="{% url 'account_list' %}">Comptes</a></li>
-        <li><a href="{% url 'transfer_list' %}">Virements</a></li>
-        {% if can_edit_books %}
-        <li><a href="{% url 'recurring_list' %}">Paiements réguliers</a></li>
-        {% endif %}
-        {% endif %}
-        <li><a href="{% url 'claims:list' %}">Notes de frais</a></li>
-        {% if can_view_books %}
-        <li><a href="{% url 'income_statement' %}">Rapports</a></li>
-        {% endif %}
+      <ul class="nav-links nav-links-desktop">
+        {% include "includes/nav_links.html" %}
       </ul>
 
       <div class="nav-tools">
+        <button
+          type="button"
+          class="icon-btn nav-toggle"
+          aria-controls="mobile-nav"
+          aria-expanded="false"
+          aria-label="Ouvrir le menu"
+        >
+          <svg class="nav-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <svg class="nav-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
         <button type="button" class="icon-btn theme-toggle" title="Changer de thème" aria-label="Changer de thème">
           <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="12" cy="12" r="4"/>
@@ -57,7 +60,7 @@
           </svg>
         </button>
         <details class="dropdown">
-          <summary>{{ user.get_full_name|default:user.get_username }}</summary>
+          <summary data-initials="{{ user.get_full_name|default:user.get_username|slice:':1'|upper }}">{{ user.get_full_name|default:user.get_username }}</summary>
           <ul dir="rtl">
               {% if can_edit_books %}
               <li><a href="{% url 'admin_home' %}">Administration</a></li>
@@ -74,6 +77,14 @@
         </details>
       </div>
     </div>
+
+    <nav id="mobile-nav" class="mobile-nav" hidden>
+      <div class="container">
+        <ul class="nav-links nav-links-mobile">
+          {% include "includes/nav_links.html" %}
+        </ul>
+      </div>
+    </nav>
   </header>
   {% else %}
   <div class="login-tools">
@@ -89,11 +100,32 @@
   </div>
   {% endif %}
 
-  <main class="container">
+  <main class="container{% if in_settings %} container-settings{% endif %}">
+    {% if in_settings %}
+    <div id="settings-layout" class="settings-layout">
+      <aside class="settings-aside" aria-label="Navigation des paramètres">
+        <details class="settings-nav-mobile">
+          <summary>Sections</summary>
+          {% include "includes/settings_nav.html" %}
+        </details>
+        <div class="settings-nav-desktop">
+          {% include "includes/settings_nav.html" %}
+        </div>
+      </aside>
+      <div class="settings-main">
+        {% for message in messages %}
+        <p class="message message-{{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+    {% else %}
     {% for message in messages %}
     <p class="message message-{{ message.tags }}">{{ message }}</p>
     {% endfor %}
-    {% block content %}{% endblock %}
+    {% endif %}
+        {% block content %}{% endblock %}
+    {% if in_settings %}
+      </div>
+    </div>
+    {% endif %}
   </main>
 
   <script>
@@ -106,6 +138,40 @@
           localStorage.setItem(key, next);
         });
       });
+
+      const toggle = document.querySelector(".nav-toggle");
+      const panel = document.getElementById("mobile-nav");
+      if (!toggle || !panel) return;
+
+      const setOpen = (open) => {
+        panel.hidden = !open;
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+        document.body.classList.toggle("nav-open", open);
+      };
+
+      toggle.addEventListener("click", () => {
+        const willOpen = panel.hidden;
+        if (willOpen) {
+          document.querySelectorAll(".topbar details.dropdown[open]").forEach((el) => {
+            el.removeAttribute("open");
+          });
+        }
+        setOpen(willOpen);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !panel.hidden) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+
+      const mq = matchMedia("(min-width: 821px)");
+      const syncDesktop = () => {
+        if (mq.matches) setOpen(false);
+      };
+      mq.addEventListener("change", syncDesktop);
     })();
   </script>
 </body>

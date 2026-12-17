@@ -133,6 +133,22 @@ def admin_home(request):
 
 
 @require(can_edit_books)
+def admin_accounts(request):
+    """Liste des comptes dans le shell Paramètres (la nav principale garde /comptes/)."""
+    from .views import AccountListView
+
+    return AccountListView.as_view()(request)
+
+
+@require(can_edit_books)
+def admin_recurring(request):
+    """Paiements réguliers dans le shell Paramètres."""
+    from .views import RecurringPaymentListView
+
+    return RecurringPaymentListView.as_view()(request)
+
+
+@require(can_edit_books)
 def organization_edit(request):
     org = Organization.get()
     form = OrganizationForm(request.POST or None, instance=org)

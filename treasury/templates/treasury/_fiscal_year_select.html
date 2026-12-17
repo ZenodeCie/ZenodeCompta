@@ -1,4 +1,4 @@
-<form method="get" class="actions">
+<form method="get" class="fiscal-year-form">
   <select name="exercice" onchange="this.form.submit()" aria-label="Exercice">
     {% if allow_all %}
     <option value="tous"{% if not fiscal_year %} selected{% endif %}>Tous les exercices</option>

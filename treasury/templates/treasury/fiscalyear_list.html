@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "administration/base_settings.html" %}
 
 {% block title %}Exercices{% endblock %}
 
@@ -9,6 +9,7 @@
 </div>
 <p class="muted">Une fois un exercice clôturé, ses opérations et virements ne peuvent plus être modifiés.</p>
 
+<div class="table-shell">
 <table class="striped">
   <thead>
     <tr>
@@ -41,4 +42,5 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

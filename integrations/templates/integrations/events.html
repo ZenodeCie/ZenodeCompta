@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "administration/base_settings.html" %}
 {% load money %}
 
 {% block title %}Imports {{ integration }}{% endblock %}
@@ -6,7 +6,7 @@
 {% block content %}
 <div class="page-header">
   <div>
-    <p class="page-kicker">Intégrations</p>
+    <p class="page-kicker"><a href="{% url 'integrations:list' %}">Intégrations</a></p>
     <h1>Imports {{ integration }}</h1>
   </div>
   <a href="{{ integration.get_absolute_url }}" role="button" class="secondary outline">Retour</a>

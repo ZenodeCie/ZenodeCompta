@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends in_settings|yesno:"administration/base_settings.html,base.html" %}
 {% load money %}
 
 {% block title %}Paiements réguliers{% endblock %}
@@ -6,7 +6,9 @@
 {% block content %}
 <div class="page-header">
   <div>
+    {% if not in_settings %}
     <p class="page-kicker">Trésorerie</p>
+    {% endif %}
     <h1>Paiements réguliers</h1>
   </div>
   <div class="actions">
@@ -25,7 +27,7 @@
   à chaque échéance (avec une pièce automatique).
 </p>
 
-<div class="overflow-auto">
+<div class="table-shell">
 <table class="striped">
   <thead>
     <tr>

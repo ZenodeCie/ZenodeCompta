@@ -18,6 +18,57 @@ def test_treasurer_sees_admin_hub(client, treasurer):
     response = client.get(reverse("admin_home"))
     assert response.status_code == 200
     assert "Utilisateurs".encode() in response.content
+    assert response.context["in_settings"] is True
+    assert response.context["settings_nav"] == "overview"
+    assert b'id="settings-layout"' in response.content
+    assert b"settings-section" in response.content
+    assert b"settings-row" in response.content
+    assert b"admin-tile" not in response.content
+
+
+
+
+def test_admin_accounts_alias_uses_settings_shell(client, treasurer, bank):
+    client.force_login(treasurer)
+    admin_response = client.get(reverse("admin_accounts"))
+    assert admin_response.status_code == 200
+    assert admin_response.context["in_settings"] is True
+    assert admin_response.context["settings_nav"] == "accounts"
+    assert b'id="settings-layout"' in admin_response.content
+
+    ops_response = client.get(reverse("account_list"))
+    assert ops_response.status_code == 200
+    assert ops_response.context["in_settings"] is False
+    assert b'id="settings-layout"' not in ops_response.content
+
+
+
+def test_admin_recurring_alias_uses_settings_shell(client, treasurer):
+    client.force_login(treasurer)
+    admin_response = client.get(reverse("admin_recurring"))
+    assert admin_response.status_code == 200
+    assert admin_response.context["in_settings"] is True
+    assert admin_response.context["settings_nav"] == "recurring"
+
+    ops_response = client.get(reverse("recurring_list"))
+    assert ops_response.status_code == 200
+    assert ops_response.context["in_settings"] is False
+
+
+def test_member_cannot_open_admin_aliases(client, member):
+    client.force_login(member)
+    assert client.get(reverse("admin_accounts")).status_code == 403
+    assert client.get(reverse("admin_recurring")).status_code == 403
+
+
+def test_categories_page_uses_settings_shell(client, treasurer, dues):
+    client.force_login(treasurer)
+    response = client.get(reverse("category_list"))
+    assert response.status_code == 200
+    assert response.context["in_settings"] is True
+    assert response.context["settings_nav"] == "categories"
+    assert b"is-active" in response.content
+
 
 
 def test_update_organization_name(client, treasurer):

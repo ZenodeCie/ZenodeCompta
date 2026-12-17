@@ -32,10 +32,13 @@ class OTPTokenForm(forms.Form):
     token = forms.CharField(
         label="Code A2F",
         max_length=16,
+        help_text="Code à 6 chiffres de l’application, ou un code de secours.",
         widget=forms.TextInput(
             attrs={
                 "autocomplete": "one-time-code",
-                "inputmode": "numeric",
+                "inputmode": "text",
+                "autocapitalize": "off",
+                "spellcheck": "false",
                 "autofocus": True,
                 "placeholder": "123456",
             }
@@ -43,7 +46,12 @@ class OTPTokenForm(forms.Form):
     )
 
     def clean_token(self):
-        return self.cleaned_data["token"].strip().replace(" ", "")
+        from .otp import normalize_otp_token
+
+        token = normalize_otp_token(self.cleaned_data["token"])
+        if not token:
+            raise forms.ValidationError("Saisissez un code.")
+        return token
 
 
 class ConfirmDisable2FAForm(forms.Form):

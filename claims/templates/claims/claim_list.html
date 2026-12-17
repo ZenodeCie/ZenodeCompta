@@ -14,7 +14,7 @@
   {% endif %}
 </div>
 
-<p class="actions" style="margin-bottom:1rem">
+<p class="actions chip-row">
   <a href="{% url 'claims:list' %}" role="button" class="{% if current_status %}secondary outline{% endif %}">Toutes</a>
   {% for value, label in statuses %}
   <a href="?statut={{ value }}" role="button" class="{% if current_status != value %}secondary outline{% endif %}">{{ label }}</a>

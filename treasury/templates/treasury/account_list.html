@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends in_settings|yesno:"administration/base_settings.html,base.html" %}
 {% load money %}
 
 {% block title %}Comptes{% endblock %}
@@ -6,7 +6,9 @@
 {% block content %}
 <div class="page-header">
   <div>
+    {% if not in_settings %}
     <p class="page-kicker">Trésorerie</p>
+    {% endif %}
     <h1>Comptes</h1>
   </div>
   {% if can_edit_books %}
@@ -20,7 +22,7 @@
     <span class="label">{{ account.get_type_display }}{% if not account.is_active %} · clos{% endif %}</span>
     <div class="title"><a href="{{ account.get_absolute_url }}">{{ account }}</a></div>
     <div class="figure">{{ account.current_balance|money }}</div>
-    {% if account.iban %}<p class="muted" style="margin:0.6rem 0 0;font-size:0.85rem">{{ account.iban }}</p>{% endif %}
+    {% if account.iban %}<p class="muted iban" style="margin:0.6rem 0 0;font-size:0.85rem">{{ account.iban }}</p>{% endif %}
   </article>
   {% empty %}
   {% endfor %}

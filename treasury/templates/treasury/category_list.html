@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "administration/base_settings.html" %}
 
 {% block title %}Catégories{% endblock %}
 
@@ -13,7 +13,8 @@
   {% for group in groups %}
   <section>
     <h2>{{ group.grouper }}s</h2>
-    <table class="striped">
+    <div class="table-shell">
+    <table class="striped compact">
       <tbody>
         {% for category in group.list %}
         <tr{% if not category.is_active %} class="muted"{% endif %}>
@@ -26,6 +27,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
   </section>
   {% endfor %}
 </div>

@@ -1,17 +1,16 @@
-{% extends "base.html" %}
+{% extends "administration/base_settings.html" %}
 
 {% block title %}Utilisateurs{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <p class="page-kicker"><a href="{% url 'admin_home' %}">Administration</a></p>
     <h1>Utilisateurs</h1>
   </div>
   <a href="{% url 'admin_user_create' %}" role="button">Nouvel utilisateur</a>
 </div>
 
-<div class="overflow-auto">
+<div class="table-shell">
   <table>
     <thead>
       <tr>
